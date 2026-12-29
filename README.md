@@ -11,7 +11,7 @@ Website for ZMTQ's Minecraft 1.21.11 mods. It's hosted free on GitHub Pages.
 1. Create a public repo on GitHub named **zmtq-mods**.
 2. Upload everything in this folder, keeping the `assets` and `downloads` folders.
 3. Go to Settings → Pages → Deploy from a branch, then pick `main` and `/ (root)`.
-4. The site goes live at https://colby03182011-ctrl.github.io/zmtq-mods/
+4. The site goes live at https://zmtq-ctrl.github.io/zmtq-mods/
 
 ## Add or update a mod
 Use the site's "Publish an update" link (bottom of the page), or create a GitHub release with a tag like
