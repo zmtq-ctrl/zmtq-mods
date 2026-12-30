@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZMTQ Mods | Minecraft 1.21.11 Fabric mods</title>
-<meta name="description" content="ZMTQ Mods: download ZMTQ Client, zmtqFps, zmtqCpvp, ZMTQ Phone, Swexty's Optimizations and ZMTQ Launcher for Minecraft 1.21.11 Fabric.">
+<meta name="description" content="ZMTQ Mods: download zmtqFps, zmtqCpvp, ZMTQ Phone, Swexty's Optimizations and ZMTQ Launcher for Minecraft 1.21.11 Fabric.">
 <meta name="keywords" content="zmtq, zmtq mods, zmtq client, zmtqfps, zmtqcpvp, zmtq phone, swexty optimizer, swextys optimizations, minecraft mods, fabric 1.21.11, crystal pvp, fps boost">
 <meta property="og:title" content="ZMTQ Mods">
 <meta property="og:description" content="Minecraft 1.21.11 Fabric mods: clients, FPS boosters, crystal PvP and an in-game iPhone.">
@@ -324,7 +324,7 @@ body.still *{animation-play-state:paused!important}
   <div class="hero-main">
     <div class="hero-grid">
       <div class="hero-title" id="heroTitle">
-        <a class="news" href="#mod/zmtq-client"><b>New</b><span id="newsText">ZMTQ Client for 1.21.11</span><span class="arr">→</span></a>
+        <a class="news" href="#mod/zmtqfps"><b>New</b><span id="newsText">zmtqFps for 1.21.11</span><span class="arr">→</span></a>
         <h1 id="hTitle">ZMTQ <span class="g">Mods</span></h1>
         <p class="meta" id="hMeta">Sharper frames, instant crystals and a client that looks as good as it plays. Free Fabric mods for Minecraft 1.21.11.</p>
         <div class="hrow">
@@ -468,7 +468,7 @@ body.still *{animation-play-state:paused!important}
    Release tags must look like  <mod-id>-v<version>
    e.g. zmtqfps-v1.2.0   zmtq-client-v0.9.0-beta
    ===================================================== */
-const SITE = { owner:"zmtq-ctrl", repo:"zmtq-mods", now:"ZMTQ Client for 1.21.11" };
+const SITE = { owner:"zmtq-ctrl", repo:"zmtq-mods", now:"zmtqFps for 1.21.11" };
 
 /* ---------- illustrations (SVG) ---------- */
 const ART = {
@@ -506,12 +506,6 @@ rocket:`<svg viewBox="0 0 200 200"><defs><linearGradient id="rk1" x1="0" y1="0" 
 };
 
 const MODS = [
- {id:"zmtq-client",name:"ZMTQ Client",art:"client",bg:"linear-gradient(160deg,#7c3aed,#3b0f91)",glow:"#9B5CFF",role:"Utility client",order:1,cat:["Client","Utility"],wide:true,
-  tagline:"A full utility client with draggable navy columns, pill switches and the purple ZMTQ accent.",
-  description:"ZMTQ Client is a complete Fabric client for 1.21.11. Every group of modules has its own draggable, see-through column, so there's no scrolling. It includes render tools, world scanners, HUD cards and cosmetics, with config profiles you can switch at any time.",
-  features:["Draggable dark-navy columns","Pill switches and uppercase module names","Searchable ESP block picker","Storage ESP and block finder","Player tracers and freecam","Freelook and swing speed","Motion blur","Music HUD card with album art","Region map overlay","Hats, crowns, halos, wings, chains and watches","Config profiles"],
-  requires:["Fabric Loader 0.16+","Fabric API"],file:"ZMTQ-Client-1.21.11.jar",key:"Right Shift",
-  warning:"Some modules (X-ray, ESP, tracers) break the rules on many servers, including DonutSMP. Use them only where they're allowed."},
  {id:"zmtqfps",name:"zmtqFps",art:"fps",bg:"linear-gradient(160deg,#0e7490,#083344)",glow:"#22d3ee",role:"Performance",order:2,cat:["Performance"],
   tagline:"The big optimization mods in one jar, for high FPS with the graphics still looking good.",
   description:"zmtqFps puts the best performance mods for 1.21.11 into one jar and tunes them for smooth, steady frames. It also makes end crystal and respawn anchor PvP as responsive as possible while staying vanilla-legal.",
