@@ -65,7 +65,7 @@ header.solid{background:rgba(7,6,26,.78);backdrop-filter:blur(16px) saturate(1.4
  linear-gradient(90deg,rgba(8,5,12,.78) 0%,rgba(8,5,12,.35) 38%,rgba(8,5,12,0) 60%),
  linear-gradient(180deg,rgba(8,5,12,.55) 0%,rgba(8,5,12,0) 14%,rgba(8,5,12,0) 60%,rgba(9,7,15,.88) 84%,var(--bg) 100%)}
 .hero-main{position:absolute;z-index:3;left:0;right:0;top:68px;bottom:226px;display:flex;align-items:center}
-.hero-grid{display:grid;grid-template-columns:1fr 1.02fr;gap:30px;align-items:center;width:100%;max-width:1320px;margin:0 auto;padding:0 34px}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:30px;align-items:center;width:100%;max-width:1320px;margin:0 auto;padding:0 34px}
 .news{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13.5px;font-weight:700;color:#f3ebff;margin-bottom:24px;backdrop-filter:blur(8px);transition:.25s}
 .news:hover{border-color:rgba(255,138,92,.6);background:rgba(255,138,92,.08)}
 .news b{padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#ff7a3d,#ff3d7f);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -333,19 +333,6 @@ body.still *{animation-play-state:paused!important}
         </div>
         <div class="trust"><span>Fabric 1.21.11</span><span>100% free</span><span>Releases on GitHub</span></div>
         <div class="status"><span class="pulse"></span><span id="heroStatus">Checking GitHub for the latest releases…</span></div>
-      </div>
-      <div class="mockwrap" aria-hidden="true">
-        <div class="mock" id="mock">
-          <div class="win">
-            <div class="colm" style="margin-top:0"><h5>Render</h5><div class="rows" data-m="Fullbright,Block ESP,Storage ESP,Tracers,Freelook,Motion Blur,Nametags"></div></div>
-            <div class="colm" style="margin-top:34px"><h5>World</h5><div class="rows" data-m="Sus Chunks,Block Finder,Chunk Scanner,Region Map,Spawner Lines,Freecam"></div></div>
-            <div class="colm" style="margin-top:12px"><h5>HUD</h5><div class="rows" data-m="FPS Counter,Music Card,Keystrokes,Armor HUD,Coords,Swing Speed,Cosmetics"></div></div>
-          </div>
-          <div class="chipm fpsc"><div class="k">FPS</div><div class="v"><b id="fpsNum">612</b><svg width="86" height="28" viewBox="0 0 86 28"><polyline id="fpsLine" fill="none" stroke="#ff8a5c" stroke-width="2" stroke-linejoin="round" points=""/></svg></div></div>
-          <div class="chipm music"><div class="cover"></div><div class="mi"><div class="t">Night Drive</div><div class="a">ZMTQ · Now playing</div><div class="bar"><i></i></div><div class="tm"><span>1:24</span><span>3:12</span></div></div><div class="ctr">⏮ ⏸ ⏭</div></div>
-          <div class="chipm toastm" id="toastm"><span class="dot"></span><span id="toastTxt">Block ESP enabled</span></div>
-          <div class="kbd">Right Shift</div>
-        </div>
       </div>
     </div>
   </div>
@@ -803,12 +790,13 @@ const SCENE=(()=>{
   const E=Array.from({length:90},()=>{const e=spawn({});e.y=Math.random();return e});
   // client mockup rows + live bits
   $$("#mock .rows").forEach(r=>{r.innerHTML=r.dataset.m.split(",").map(n=>`<div class="rw ${Math.random()<.45?"on":""}"><span>${n}</span><span class="sw"></span></div>`).join("")});
+  const hasMock=!!document.getElementById("mock");
   const rowsAll=$$("#mock .rw");
-  setInterval(()=>{if(paused)return;const r=rowsAll[Math.random()*rowsAll.length|0];r.classList.toggle("on");const tm=$("#toastm");$("#toastTxt").textContent=`${r.firstElementChild.textContent} ${r.classList.contains("on")?"enabled":"disabled"}`;tm.querySelector(".dot").style.background=r.classList.contains("on")?"#4ade80":"#f87171"},1700);
+  setInterval(()=>{if(paused||!rowsAll.length)return;const r=rowsAll[Math.random()*rowsAll.length|0];r.classList.toggle("on");const tm=$("#toastm");$("#toastTxt").textContent=`${r.firstElementChild.textContent} ${r.classList.contains("on")?"enabled":"disabled"}`;tm.querySelector(".dot").style.background=r.classList.contains("on")?"#4ade80":"#f87171"},1700);
   const fh=Array.from({length:22},()=>600+Math.random()*30);
-  setInterval(()=>{if(paused)return;fh.shift();fh.push(585+Math.random()*50);$("#fpsNum").textContent=Math.round(fh[fh.length-1]);
+  setInterval(()=>{if(paused||!document.getElementById('fpsNum'))return;fh.shift();fh.push(585+Math.random()*50);$("#fpsNum").textContent=Math.round(fh[fh.length-1]);
     $("#fpsLine").setAttribute("points",fh.map((v,i)=>`${(i*4).toFixed(0)},${(26-(v-580)/60*22).toFixed(1)}`).join(" "))},450);
-  const mock=$("#mock"), P={x:0,y:0};
+  const mock=document.getElementById("mock"), P={x:0,y:0};
   return t=>{
     const r=cv.getBoundingClientRect(); if(r.bottom<0)return;
     const tx=M.moved?(M.x/innerWidth-.5):Math.sin(t*.0003)*.3, ty=M.moved?(M.y/innerHeight-.5):Math.cos(t*.00025)*.15;
