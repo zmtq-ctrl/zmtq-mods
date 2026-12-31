@@ -488,6 +488,16 @@ ${[0,1,2,3].map(i=>`<rect x="${-50+i*12}" y="${10+i*5}" width="8" height="18" rx
 swexty:`<svg viewBox="0 0 200 200"><defs><linearGradient id="sw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0f3"/><stop offset="1" stop-color="#ff5ccb"/></linearGradient><linearGradient id="sw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
 <g transform="translate(128 120)"><path d="M0 -44 L44 -22 L0 0 L-44 -22Z" fill="#3b2a5a"/><path d="M-44 -22 L0 0 L0 46 L-44 24Z" fill="#241640"/><path d="M44 -22 L0 0 L0 46 L44 24Z" fill="#1a0f30"/><path d="M0 -34 L24 -22 L0 -10 L-24 -22Z" fill="url(#sw2)"><animate attributeName="opacity" values="1;.45;1" dur="1.6s" repeatCount="indefinite"/></path></g>
 <g transform="translate(78 92)"><path d="M0 -62 L40 0 L0 62 L-40 0Z" fill="#7a0f4a"/><path d="M0 -62 L40 0 L0 8Z" fill="url(#sw1)"/><path d="M0 -62 L-40 0 L0 8Z" fill="#ff9ade"/><path d="M-40 0 L0 8 L0 62Z" fill="#9d174d"/><circle cx="-10" cy="-30" r="4" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="2s" repeatCount="indefinite"/></circle></g></svg>`,
+cars:`<svg viewBox="0 0 200 200"><defs><linearGradient id="ca1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a8ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="ca2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3f0ff"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+<g opacity=".5" stroke="#c4a5ff" stroke-width="4" stroke-linecap="round"><line x1="6" y1="96" x2="42" y2="96"/><line x1="2" y1="116" x2="30" y2="116"/><line x1="10" y1="136" x2="38" y2="136"/></g>
+<g transform="translate(14 0)">
+<path d="M40 128 L52 96 L96 84 L126 84 L150 112 L168 118 L168 140 L40 140 Z" fill="url(#ca1)"/>
+<path d="M62 98 L96 90 L120 90 L138 110 L62 110 Z" fill="url(#ca2)"/>
+<path d="M96 90 L96 110 M108 90 L108 110" stroke="#1e1b4b" stroke-width="3"/>
+<rect x="40" y="128" width="128" height="14" fill="#2a1a52"/>
+<circle cx="72" cy="146" r="18" fill="#17132b"/><circle cx="72" cy="146" r="8" fill="#9B5CFF"/>
+<circle cx="140" cy="146" r="18" fill="#17132b"/><circle cx="140" cy="146" r="8" fill="#9B5CFF"/>
+<circle cx="164" cy="120" r="4" fill="#fde047"><animate attributeName="opacity" values="1;.4;1" dur="1.2s" repeatCount="indefinite"/></circle></g></svg>`,
 rocket:`<svg viewBox="0 0 200 200"><defs><linearGradient id="rk1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0e7ff"/><stop offset="1" stop-color="#818cf8"/></linearGradient><linearGradient id="rk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></linearGradient></defs>
 <g transform="rotate(35 100 100)"><path d="M88 128 Q100 190 112 128Z" fill="url(#rk2)"><animate attributeName="d" values="M88 128 Q100 190 112 128Z;M88 128 Q100 168 112 128Z;M88 128 Q100 190 112 128Z" dur=".4s" repeatCount="indefinite"/></path>
 <path d="M100 20 C130 50 128 100 120 130 L80 130 C72 100 70 50 100 20Z" fill="url(#rk1)"/><circle cx="100" cy="72" r="13" fill="#312e81" stroke="#fff" stroke-width="4"/>
@@ -508,6 +518,13 @@ const MODS = [
   description:"Press O to open a full-screen panel. Pick an object in the left sidebar (crystals, swords, pickaxes, axes, anchors, glowstone, obsidian) and choose its texture, color and size. It also has cosmetics you see in F5 and a performance tab powered by Swexty's Optimizations.",
   features:["Full-screen menu on O (rebindable)","10 gem themes: Ruby, Sapphire, Emerald, Amethyst, Royal Gold, Void, Frost, Inferno, Toxic, Sakura","Extra sword, anchor and pickaxe styles","Vanilla texture picker","Size and color for every object","Wings, ears, halos, capes and particle auras (F5)","Performance tab using Swexty's Optimizations"],
   requires:["Fabric Loader 0.16+","Fabric API"],file:"zmtqCpvp-1.21.11.jar",key:"O"},
+ {id:"swextys-cosmetics",name:"Swexty's Cosmetics",art:"cars",bg:"linear-gradient(160deg,#7c3aed,#2e1065)",glow:"#a78bfa",role:"Cosmetics",order:4,cat:["Cosmetic","Fun"],
+  direct:{url:"downloads/Swextys-Cosmetics-1.21.11.jar",name:"Swextys-Cosmetics-1.21.11.jar",size:26569,version:"1.2.1",date:"2026-12-31T02:03:00",
+    notes:"Swexty's Cosmetics 1.2.1\n- Press P to open the menu\n- Walk around inside one of 11 cars\n- Live MPH speedometer\n- Client-side (works on any server)"},
+  tagline:"Walk around inside one of 11 cars with a live MPH speedometer. Press P to open the menu.",
+  description:"Swexty's Cosmetics is a client-side cosmetics mod for Fabric 1.21.11. Press P to open the menu and hop into one of 11 cars, then drive around with a live MPH speedometer on screen. Because it runs only on your side, it works on any server.",
+  features:["Press P to open the menu","11 different cars to walk around inside","Live MPH speedometer","Client-side, so it works on any server"],
+  requires:["Fabric Loader 0.17+","Fabric API","Java 21 or newer"],file:"Swextys-Cosmetics-1.21.11.jar",key:"P"},
  {id:"swextys-optimizations",name:"Swexty's Optimizations",art:"swexty",bg:"linear-gradient(160deg,#db2777,#4a0a36)",glow:"#ff5ccb",role:"Optimizer pack",order:5,cat:["PvP","Performance"],
   direct:{url:"downloads/Swextys-Optimizations-1.21.11-Fabric-Pink-Boost.jar",name:"Swextys-Optimizations-1.21.11-Fabric-Pink-Boost.jar",size:476697,version:"1.11.3",date:"2026-12-28T12:00:00",embed:"jar-swextys-optimizations"},
   tagline:"Swexty Crystal Optimizer, Swexty Anchor Optimizer and a Performance HUD in one mod, with its own themed menu.",
