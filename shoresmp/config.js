@@ -6,6 +6,7 @@ window.SHOP = {
   name: "Swexty Shoresmp",
   ip: "swextysmp.minehut.gg",
   discord: "https://discord.gg/cD8ZfxnVh6",   // your Discord invite (the Join button)
+  ticketApi: "",            // your ticket bot link (ends in .workers.dev). Empty = buyers copy the ticket themselves
   ordersOpen: true,         // false = base orders closed
   showVerse: true,          // false = hide the verse of the day
   season: "auto",           // "auto", "winter" or "normal"
