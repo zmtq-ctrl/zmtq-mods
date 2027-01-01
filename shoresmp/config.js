@@ -6,7 +6,7 @@ window.SHOP = {
   name: "Swexty Shoresmp",
   ip: "swextysmp.minehut.gg",
   discord: "https://discord.gg/cD8ZfxnVh6",   // your Discord invite (the Join button)
-  ticketChannel: "",        // link to the Discord channel with your ticket button. Empty = uses your invite
+  ticketChannel: "https://discord.com/channels/1532474013136195624/1532477371456819363",        // link to the Discord channel with your ticket button. Empty = uses your invite
   claimChannel: "",         // link to your giveaway claim channel. Empty = uses ticketChannel, then your invite
   ticketApi: "",            // your ticket bot link (ends in .workers.dev). Empty = buyers copy the ticket themselves
   ordersOpen: true,         // false = base orders closed
