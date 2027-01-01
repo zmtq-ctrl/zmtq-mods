@@ -16,7 +16,7 @@ window.SHOP = {
 
   // stock: a number, true (in stock) or 0 (sold out).   min: smallest amount you sell
   // live: "crystals" = stock follows the sellerName account on ShoreSMP by itself (stock is only the backup number)
-  // look: "cage" (spawner), "ice", "crystal" or "gold"   color: what glows inside
+  // look: "cage" (spawner), "ice", "crystal", "sparkle" or "gold"   color: what glows inside
   // mob: face inside a cage: "reindeer", "snowman", "skeleton" or "enderman"
   items: [
     { name: "Reindeer Spawner", price: 100_000_000,    stock: true, look: "cage",    color: "#a0673c", mob: "reindeer" },
@@ -25,7 +25,7 @@ window.SHOP = {
     { name: "Enderman Spawner", price: 85_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
     { name: "Snowflake Gen",    price: 20_000_000_000, stock: true, look: "ice",     color: "#7cc4ff" },
     { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" },
-    { name: "Crystal",          price: 150_000,        stock: 5_430_024, live: "crystals", look: "crystal", color: "#ff5fa8" }
+    { name: "Crystal",          price: 150_000,        stock: 5_430_024, live: "crystals", look: "sparkle", color: "#aa74fc" }
   ],
 
   // Giveaways on the home page. Example:

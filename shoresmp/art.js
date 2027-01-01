@@ -43,6 +43,10 @@ const ART = (() => {
   function block(c, look, color, snow, mob) {
     c.width = 160; c.height = 120; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     c.style.setProperty("--glow", look === "cage" ? "#1d4a5c" : color + "55");
+    if (look === "sparkle") { // the purple crystal icon
+      g.fillStyle = color; ["#..#...#", ".#....#.", "...##...", "..####.#", "#.####..", "...##...", ".#....#.", "#...#..#"].forEach((row, y) => [...row].forEach((ch, x) => ch === "#" && g.fillRect(36 + x * 11, 16 + y * 11, 11, 11)));
+      return;
+    }
     const S = 42, cy = 62;
     if (look === "cage") {
       cube(g, 80, cy, S, "cage", color, true);
