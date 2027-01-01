@@ -9,11 +9,13 @@ window.SHOP = {
   ticketChannel: "https://discord.com/channels/1532474013136195624/1532477371456819363",        // link to the Discord channel with your ticket button. Empty = uses your invite
   claimChannel: "",         // link to your giveaway claim channel. Empty = uses ticketChannel, then your invite
   ticketApi: "https://swexty-tickets.swextymc.workers.dev",            // your ticket bot link (ends in .workers.dev). Empty = buyers copy the ticket themselves
+  sellerName: "Swextymc",   // your ShoreSMP name, used for live stock
   ordersOpen: true,         // false = base orders closed
   showVerse: true,          // false = hide the verse of the day
   season: "auto",           // "auto", "winter" or "normal"
 
   // stock: a number, true (in stock) or 0 (sold out).   min: smallest amount you sell
+  // live: "crystals" = stock follows the sellerName account on ShoreSMP by itself (stock is only the backup number)
   // look: "cage" (spawner), "ice", "crystal" or "gold"   color: what glows inside
   // mob: face inside a cage: "reindeer", "snowman", "skeleton" or "enderman"
   items: [
@@ -23,7 +25,7 @@ window.SHOP = {
     { name: "Enderman Spawner", price: 85_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
     { name: "Snowflake Gen",    price: 20_000_000_000, stock: true, look: "ice",     color: "#7cc4ff" },
     { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" },
-    { name: "Crystal",          price: 150_000,        stock: 192_401, look: "crystal", color: "#ff5fa8" }
+    { name: "Crystal",          price: 150_000,        stock: 5_430_024, live: "crystals", look: "crystal", color: "#ff5fa8" }
   ],
 
   // Giveaways on the home page. Example:

@@ -36,6 +36,21 @@ async function open(env, tok, kind) {
   } catch { return null; }
 }
 
+/* ---- live stock: one shared answer for every visitor, so ShoreSMP is asked at most once per LIVE_SECONDS ---- */
+const LIVE_SECONDS = 15; let live = { at: 0, data: null, busy: null };
+async function liveStock(site) {
+  if (live.data && Date.now() - live.at < LIVE_SECONDS * 1000) return live.data;
+  live.busy ||= (async () => {
+    try {
+      const cfg = await (await fetch(site + "config.js?t=" + Date.now())).text(), who = cfg.match(/^\s*sellerName:\s*"([A-Za-z0-9_.]{3,17})"/m)?.[1];
+      if (!who) throw new Error("no sellerName");
+      live.data = { crystals: (await player(who)).crystals }; live.at = Date.now();
+    } finally { live.busy = null; }
+  })();
+  try { await live.busy; } catch (e) { if (!live.data || Date.now() - live.at > 6e5) throw e; }
+  return live.data;
+}
+
 /* ---- orders ---- */
 const money = n => { for (const [v, s] of [[1e12, "t"], [1e9, "b"], [1e6, "m"], [1e3, "k"]]) if (n >= v) return +(n / v).toFixed(2) + s; return String(n); };
 const clean = (s, n) => String(s ?? "").trim().slice(0, n);
@@ -45,7 +60,7 @@ async function shopItems(site) { // real prices come from config.js, never from 
   const src = (await r.text()).replace(/^\s*\/\/.*$/gm, ""), out = {};
   for (const m of src.matchAll(/\{[^{}]*\bname:\s*"([^"]+)"[^{}]*\}/g)) {
     const f = k => m[0].match(new RegExp("\\b" + k + ":\\s*([\\w.]+)"))?.[1]?.replace(/_/g, "");
-    if (f("price")) out[m[1]] = { price: +f("price"), stock: f("stock") === "true" ? Infinity : +f("stock") || 0, min: +f("min") || 1 };
+    if (f("price")) out[m[1]] = { live: m[0].match(/\blive:\s*"(\w+)"/)?.[1], price: +f("price"), stock: f("stock") === "true" ? Infinity : +f("stock") || 0, min: +f("min") || 1 };
   }
   return out;
 }
@@ -53,9 +68,9 @@ const amount = s => { const m = String(s).replace(/[$,\s]/g, "").match(/^(\d+(?:
 async function player(ign) { // the public ShoreSMP profile page
   let r; try { r = await fetch("https://www.shoresmp.net/player/" + encodeURIComponent(ign), { headers: { "User-Agent": "SwextyShoresmpShop/1.0 (+https://github.com/zmtq-ctrl/zmtq-mods)" } }); } catch {}
   if (r?.status === 404) throw new Bad(`There is no player called ${ign} on ShoreSMP. Check the spelling.`);
-  const m = r?.ok && (await r.text()).match(/Balance: \$([\d,]+(?:\.\d+)?)/);
+  const t = r?.ok ? await r.text() : "", m = t.match(/Balance: \$([\d,]+(?:\.\d+)?)/), c = t.match(/Crystals: ([\d,]+)/);
   if (!m) throw new Bad("We can't check ShoreSMP right now. Try again in a few minutes.");
-  return { balance: +m[1].replace(/,/g, "") };
+  return { balance: +m[1].replace(/,/g, ""), crystals: c ? +c[1].replace(/,/g, "") : undefined };
 }
 async function checked(o, site) { // right name, real player, enough money
   const r = await readOrder(o, site), p = await player(r.ign);
@@ -68,6 +83,7 @@ async function readOrder(o, site) {
   if (o.kind === "shop") {
     const it = (await shopItems(site))[clean(o.item, 80)], q = Math.floor(Number(o.qty));
     if (!it) throw new Bad("That item is not in the shop anymore. Refresh the page.");
+    if (it.live) try { it.stock = (await liveStock(site))[it.live] ?? it.stock; } catch {}
     if (!(q >= it.min)) throw new Bad(`The smallest order is ${it.min}.`);
     if (q > it.stock) throw new Bad(it.stock ? `We only have ${it.stock.toLocaleString("en-US")}.` : "That item is sold out.");
     if (!Number.isSafeInteger(q)) throw new Bad("That amount is too big.");
@@ -151,6 +167,7 @@ export default {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       if (u.pathname === "/interactions" && req.method === "POST") return await interaction(req, env, ctx);
       if (u.pathname === "/") return await status(env, u.origin);
+      if (u.pathname === "/stock") { const d = await liveStock(site); return new Response(JSON.stringify(d), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } }); }
       if (u.pathname === "/check" && req.method === "POST") { // no login needed, tells the site if this order is allowed
         const raw = await req.text(); if (raw.length > 8000) throw new Bad("That order is too long."); let b; try { b = JSON.parse(raw); } catch { throw new Bad("Bad order."); }
         await checked(b || {}, site); return json({ ok: true, tickets: !!(env.DISCORD_TOKEN && env.CLIENT_SECRET) });

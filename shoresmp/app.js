@@ -105,6 +105,16 @@ const pages = {
     }]
 };
 
+/* ---------- live stock ---------- */
+async function liveStock() {
+  if (!BOT || document.hidden || !S.items.some(i => i.live) || !$(".card")) return;
+  try {
+    const r = await fetch(BOT + "/stock"); if (!r.ok) return; const d = await r.json();
+    S.items.forEach((i, n) => { const v = d[i.live]; if (!i.live || !Number.isFinite(v) || v === i.stock) return; i.stock = v; const c = $(`.card[data-i="${n}"]`); if (!c) return; c.classList.toggle("out", !v); $(".price", c).textContent = v ? money(i.price) : "Sold out"; $(".small", c).textContent = stockTxt(i); $("#qty")?.dispatchEvent(new Event("input")); });
+  } catch {}
+}
+setInterval(liveStock, 15000); addEventListener("hashchange", () => setTimeout(liveStock)); document.addEventListener("visibilitychange", liveStock);
+
 /* ---------- shop ---------- */
 const shop = items => `<div class="cols"><div class="grid">${items.map((i, n) => card(i, n, "button")).join("")}</div><div class="side"><div class="panel"><h2 id="pn"></h2>${nameField}<label for="qty">How many?</label><input type="number" id="qty" min="1" step="1" value="1"><div class="sum"><span id="ln"></span><span id="lp"></span></div><div class="sum"><span>You pay</span><span class="price" id="tot"></span></div><p class="err" id="err" role="alert"></p><button class="btn wide" id="go">Make my ticket</button><p class="small muted">Only pay in-game, when staff are there.</p></div></div></div>`;
 function wireShop(items) {
@@ -144,4 +154,4 @@ Object.entries(pages).forEach(([k, p]) => { const a = document.createElement("a"
 $("#music").onclick = () => { set.on = !set.on; saveS(); play(); const m = $("#mon"); if (m) m.checked = set.on; };
 if (S.discord) $("#join").href = S.discord; else $("#join").hidden = true;
 if (set.on) addEventListener("pointerdown", () => { if (!ac) play(); }, { once: true });
-addEventListener("hashchange", () => { route(); fx(360); }); const restore = landed(); saveS(); ART.start(); route(); restore?.();
+addEventListener("hashchange", () => { route(); fx(360); }); const restore = landed(); saveS(); ART.start(); route(); restore?.(); liveStock();
