@@ -33,7 +33,7 @@ async function ticket(title, lines, note = "", chan = S.ticketChannel, what = "O
 
 /* ---------- Discord tickets (see the shoresmp-bot folder) ---------- */
 const BOT = (S.ticketApi || "").replace(/\/+$/, ""), ses = { get: k => { try { return sessionStorage.getItem("swexty-" + k); } catch { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem("swexty-" + k) : sessionStorage.setItem("swexty-" + k, v); } catch {} } };
-const goText = () => !BOT ? "Order on Discord" : mem.get("login", "") ? "Open my ticket" : "Log in with Discord to order";
+const goText = () => "Order on Discord";
 function login() {
   const n = crypto.randomUUID(); ses.set("nonce", n);
   ses.set("draft", JSON.stringify({ hash: location.hash, card: $(".card[aria-pressed=true]")?.dataset.i, tab: $(".tabs [aria-pressed=true]")?.dataset.t, v: $$("#main input,#main textarea,#main select").filter(e => e.id).map(e => [e.id, e.value]) }));
@@ -44,18 +44,24 @@ function landed() { // back from Discord
   const q = new URLSearchParams(h.slice(1)), ok = q.get("login") && q.get("n") === ses.get("nonce"); ses.set("nonce", null);
   let d = null; try { d = JSON.parse(ses.get("draft")); } catch {} ses.set("draft", null);
   if (ok) mem.set("login", q.get("login")); history.replaceState(null, "", d?.hash || "#/");
-  return () => { if (!d) return; if (d.card) $(`.card[data-i="${+d.card}"]`)?.click(); if (d.tab) $(`.tabs [data-t="${+d.tab}"]`)?.click(); (d.v || []).forEach(([i, v]) => { const e = document.getElementById(i); if (e) { e.value = v; e.dispatchEvent(new Event("input")); } }); scrollTo(0, 0); if (ok) toast("Logged in. Check your order, then open your ticket."); };
+  return () => { if (!d) return; if (d.card) $(`.card[data-i="${+d.card}"]`)?.click(); if (d.tab) $(`.tabs [data-t="${+d.tab}"]`)?.click(); (d.v || []).forEach(([i, v]) => { const e = document.getElementById(i); if (e) { e.value = v; e.dispatchEvent(new Event("input")); } }); scrollTo(0, 0); if (ok) toast("Logged in. Press the button again to open your ticket."); };
 }
 async function submit(order, ...copyArgs) {
-  if (!BOT) return ticket(...copyArgs); if (!mem.get("login", "")) return login();
-  const b = $("#go"), err = m => { if ($("#err")) $("#err").textContent = m; }; b.disabled = true; b.textContent = "Opening your ticket...";
+  if (!BOT) return ticket(...copyArgs);
+  const b = $("#go"), was = b.textContent, err = m => { const e = $("#err"); if (e) e.textContent = m; fx(160, 120); };
+  const post = async (p, h = {}) => { const r = await fetch(BOT + p, { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(order) }); return [r, await r.json()]; };
+  b.disabled = true; b.textContent = "Checking ShoreSMP...";
   try {
-    const r = await fetch(BOT + "/ticket", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + mem.get("login", "") }, body: JSON.stringify(order) }), j = await r.json();
+    const [c, ck] = await post("/check"); if (!c.ok) return err(ck.error || "That didn't work. Try again.");
+    if (!ck.tickets) return ticket(...copyArgs);
+    if (!mem.get("login", "")) return login();
+    b.textContent = "Opening your ticket...";
+    const [r, j] = await post("/ticket", { Authorization: "Bearer " + mem.get("login", "") });
     if (j.login) { mem.set("login", ""); return login(); }
-    if (r.ok || j.join || j.url) { const d = $("#dlg"), url = j.join ? S.discord : j.url; d.innerHTML = `<h2>${r.ok ? "Your ticket is open" : j.join ? "Join our Discord first" : "You have open tickets"}</h2><p>${r.ok ? "Staff will answer you there. Only pay in-game, after they answer." : esc(j.error)}</p><div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${r.ok || !j.join ? "Go to my ticket" : "Join Discord"}</a><button class="btn sea" id="cl">Close</button></div>`; $("#cl").onclick = () => d.close(); d.showModal(); if (r.ok) fx(523, 659, 784); }
-    else err(j.error || "That didn't work. Try again.");
-  } catch { err("Can't reach the ticket bot. Try again, or message staff in Discord."); }
-  finally { b.disabled = false; b.textContent = goText(); }
+    if (!r.ok && !j.join && !j.url) return err(j.error || "That didn't work. Try again.");
+    const d = $("#dlg"), url = j.join ? S.discord : j.url; d.innerHTML = `<h2>${r.ok ? "Your ticket is open!" : j.join ? "Join our Discord first" : "You have open tickets"}</h2><p>${r.ok ? "Staff will answer you there. Stay online on ShoreSMP." : esc(j.error)}</p><div class="row"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${r.ok || !j.join ? "Go to my ticket" : "Join Discord"}</a><button class="btn sea" id="cl">Close</button></div>`; $("#cl").onclick = () => d.close(); d.showModal(); if (r.ok) fx(523, 659, 784);
+  } catch { err("Can't check your order right now. Try again in a minute."); }
+  finally { b.disabled = false; b.textContent = was; }
 }
 const okName = n => /^[A-Za-z0-9_.]{3,17}$/.test(n);
 const nameField = `<label for="ign">Your in-game name</label><input type="text" id="ign" maxlength="17" placeholder="Steve123" autocomplete="off">`;
@@ -91,7 +97,7 @@ const pages = {
   claim: ["Claim", "claim", () => top_("Claim a prize", "Won a giveaway? Fill this in, then open a ticket so staff can give you your prize.") + `<div class="cols"><div class="panel"><label for="cign">Your in-game name</label><input type="text" id="cign" maxlength="17" placeholder="Steve123" autocomplete="off"><label for="cpz">What did you win?</label><input type="text" id="cpz" maxlength="80" placeholder="10 Skeleton Spawners" list="pzs"><datalist id="pzs">${S.giveaways.map(g => `<option value="${esc(g.prize)}">`).join("")}</datalist><label for="cwh">Where did you win it?</label><select id="cwh"><option>Discord giveaway<option>Wheel<option>Live stream<option>In-game<option>Somewhere else</select><label for="cdc">Your Discord name</label><input type="text" id="cdc" maxlength="40" placeholder="steve123" autocomplete="off"><p class="err" id="err" role="alert"></p><button class="btn wide" id="go">Claim my prize</button></div><div class="side"><div class="panel"><h2>How it works</h2><ol class="steps"><li>Fill in the form.</li><li>Open a ticket and paste your claim.</li><li>Staff check that you won and meet you in-game.</li></ol><p class="small muted">A screenshot of your win makes it faster. Prizes are free, so never pay anyone to claim one.</p></div></div></div>`, () => {
       let won = {}; try { won = JSON.parse(ses.get("won")) || {}; } catch {} ses.set("won", null);
       $("#cign").value = won.ign || mem.get("ign", ""); if (won.ign) { $("#cpz").value = won.prize || ""; $("#cwh").value = "Wheel"; }
-      $("#go").onclick = () => { const bad = (id, m) => { $("#err").textContent = m; $(id).focus(); fx(160, 120); }, n = $("#cign").value.trim(), p = $("#cpz").value.trim(), d = $("#cdc").value.trim(); if (!okName(n)) return bad("#cign", "Type your Minecraft name first (3 to 16 letters, numbers or _)."); if (!p) return bad("#cpz", "Tell us what you won."); if (!d) return bad("#cdc", "Type your Discord name so we can check you won."); $("#err").textContent = ""; ticket("Giveaway claim", ["Name: " + n, "Discord: " + d, "Prize: " + p, "Won from: " + $("#cwh").value], "Staff will check that you won before giving the prize.", S.claimChannel || S.ticketChannel, "Claim"); };
+      $("#go").onclick = () => { const bad = (id, m) => { $("#err").textContent = m; $(id).focus(); fx(160, 120); }, n = $("#cign").value.trim(), p = $("#cpz").value.trim(), d = $("#cdc").value.trim(); if (!okName(n)) return bad("#cign", "Type your Minecraft name first (3 to 16 letters, numbers or _)."); if (!p) return bad("#cpz", "Tell us what you won."); if (!d) return bad("#cdc", "Type your Discord name so we can check you won."); $("#err").textContent = ""; submit({ kind: "claim", ign: n, prize: p, from: $("#cwh").value }, "Giveaway claim", ["Name: " + n, "Discord: " + d, "Prize: " + p, "Won from: " + $("#cwh").value], "Staff will check that you won before giving the prize.", S.claimChannel || S.ticketChannel, "Claim"); };
     }],
   settings: ["Settings", "settings", () => top_("Settings", "Pick what the website sounds like for you.") + `<div class="cols"><div class="panel"><h2>Music</h2><label class="opt"><input type="checkbox" id="mon" ${set.on ? "checked" : ""}>Play music</label><label for="mv">Music volume</label><input type="range" id="mv" value="${set.vol}"><p class="lab">Song</p>${[["calm", "Calm shore (never the same twice)"], ["jingle", "Jingle Bells"]].map(s => `<label class="opt"><input type="radio" name="song" value="${s[0]}" ${set.song === s[0] ? "checked" : ""}>${s[1]}</label>`).join("")}</div><div class="side"><div class="panel"><h2>Sound effects</h2><label class="opt"><input type="checkbox" id="fxon" ${set.fx ? "checked" : ""}>Play effects</label><label for="fv">Effects volume</label><input type="range" id="fv" value="${set.fxvol}"><p class="small muted">Your settings are saved on this device.</p></div></div></div>`, () => {
       $("#mon").onchange = e => { set.on = e.target.checked; saveS(); play(); }; $("#mv").oninput = e => { set.vol = +e.target.value; if (mg) mg.gain.value = set.vol / 100; saveS(); };

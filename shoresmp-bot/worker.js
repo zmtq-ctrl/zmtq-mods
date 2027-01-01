@@ -49,6 +49,20 @@ async function shopItems(site) { // real prices come from config.js, never from 
   }
   return out;
 }
+const amount = s => { const m = String(s).replace(/[$,\s]/g, "").match(/^(\d+(?:\.\d+)?)([kmbt]?)/i); return m ? +m[1] * ({ k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[m[2].toLowerCase()] || 1) : NaN; };
+async function player(ign) { // the public ShoreSMP profile page
+  let r; try { r = await fetch("https://www.shoresmp.net/player/" + encodeURIComponent(ign), { headers: { "User-Agent": "SwextyShoresmpShop/1.0 (+https://github.com/zmtq-ctrl/zmtq-mods)" } }); } catch {}
+  if (r?.status === 404) throw new Bad(`There is no player called ${ign} on ShoreSMP. Check the spelling.`);
+  const m = r?.ok && (await r.text()).match(/Balance: \$([\d,]+(?:\.\d+)?)/);
+  if (!m) throw new Bad("We can't check ShoreSMP right now. Try again in a few minutes.");
+  return { balance: +m[1].replace(/,/g, "") };
+}
+async function checked(o, site) { // right name, real player, enough money
+  const r = await readOrder(o, site), p = await player(r.ign);
+  if (r.cost > p.balance) throw new Bad(`You need ${money(r.cost)} but ${r.ign} only has ${money(Math.floor(p.balance))} on ShoreSMP.`);
+  if (r.title !== "Giveaway claim") r.fields.push(["Balance checked", money(Math.floor(p.balance))]);
+  return r;
+}
 async function readOrder(o, site) {
   const ign = clean(o.ign, 17); if (!/^[A-Za-z0-9_.]{3,17}$/.test(ign)) throw new Bad("That is not a Minecraft name.");
   if (o.kind === "shop") {
@@ -57,16 +71,21 @@ async function readOrder(o, site) {
     if (!(q >= it.min)) throw new Bad(`The smallest order is ${it.min}.`);
     if (q > it.stock) throw new Bad(it.stock ? `We only have ${it.stock.toLocaleString("en-US")}.` : "That item is sold out.");
     if (!Number.isSafeInteger(q)) throw new Bad("That amount is too big.");
-    return { ign, title: "Shop order", fields: [["Item", `${q.toLocaleString("en-US")} x ${clean(o.item, 80)}`], ["Price each", money(it.price)], ["Total", money(it.price * q)]] };
+    return { ign, cost: it.price * q, title: "Shop order", fields: [["Item", `${q.toLocaleString("en-US")} x ${clean(o.item, 80)}`], ["Price each", money(it.price)], ["Total", money(it.price * q)]] };
   }
   if (o.kind === "base") {
     if (!clean(o.build, 1)) throw new Bad("Tell us about the build first.");
-    return { ign, title: "Base order", fields: [["Type", clean(o.type, 40) || "Custom build"], ["Style", clean(o.style, 60) || "Any"], ["Dig out", clean(o.dig, 60) || "Not said"], ["Budget", clean(o.budget, 20) || "Not said"]], text: clean(o.build, 1200) };
+    const cost = amount(o.budget); if (!(cost > 0)) throw new Bad("Type your budget like 500m or 2b.");
+    return { ign, cost, title: "Base order", fields: [["Type", clean(o.type, 40) || "Custom build"], ["Style", clean(o.style, 60) || "Any"], ["Dig out", clean(o.dig, 60) || "Not said"], ["Budget", clean(o.budget, 20) || "Not said"]], text: clean(o.build, 1200) };
+  }
+  if (o.kind === "claim") {
+    if (!clean(o.prize, 1)) throw new Bad("Tell us what you won.");
+    return { ign, cost: 0, title: "Giveaway claim", fields: [["Prize", clean(o.prize, 80)], ["Won from", clean(o.from, 40) || "Not said"]] };
   }
   throw new Bad("Unknown order.");
 }
 async function makeTicket(env, user, body, site) {
-  const o = await readOrder(body, site), g = await guildId(env);
+  const o = await checked(body, site), g = await guildId(env);
   try { await dc(env, `/guilds/${g}/members/${user.id}`); } catch (e) { if (e.status === 404) return { status: 409, body: { join: true, error: "Join our Discord first, then press the button again." } }; throw e; }
   const [chans, roles, me] = await Promise.all([dc(env, `/guilds/${g}/channels`), dc(env, `/guilds/${g}/roles`), dc(env, "/users/@me")]);
   const mine = chans.filter(c => c.topic?.startsWith(`Ticket for ${user.id}`));
@@ -75,13 +94,13 @@ async function makeTicket(env, user, body, site) {
   const cat = chans.find(c => c.type === 4 && c.name.toLowerCase() === "shop tickets") || await dc(env, `/guilds/${g}/channels`, "POST", { name: "Shop Tickets", type: 4 });
   const allow = (id, type) => ({ id, type, allow: TALK, deny: "0" });
   const ch = await dc(env, `/guilds/${g}/channels`, "POST", {
-    name: "ticket-" + o.ign.toLowerCase().replace(/\./g, ""), type: 0, parent_id: cat.id, topic: `Ticket for ${user.id} | ${o.title}`,
+    name: ({ "Shop order": "store-", "Base order": "base-", "Giveaway claim": "giveaway-" })[o.title] + o.ign.toLowerCase().replace(/\./g, ""), type: 0, parent_id: cat.id, topic: `Ticket for ${user.id} | ${o.title}`,
     permission_overwrites: [{ id: g, type: 0, allow: "0", deny: "1024" }, allow(user.id, 1), allow(me.id, 1), ...(staff ? [allow(staff.id, 0)] : [])]
   });
   try {
     await dc(env, `/channels/${ch.id}/messages`, "POST", {
-      content: `<@${user.id}>${staff ? ` <@&${staff.id}>` : ""} New order!`, allowed_mentions: { users: [user.id], roles: staff ? [staff.id] : [] },
-      embeds: [{ title: o.title, color: 0xff7a59, description: o.text, fields: [["Minecraft name", "`" + o.ign + "`"], ...o.fields].map(([name, value]) => ({ name, value, inline: true })), footer: { text: "Only pay in-game, after staff answer here." } }],
+      content: `<@${user.id}>${staff ? ` <@&${staff.id}>` : ""} ${o.title === "Giveaway claim" ? "New giveaway claim! Staff, check that they really won." : "New order!"}`, allowed_mentions: { users: [user.id], roles: staff ? [staff.id] : [] },
+      embeds: [{ title: o.title, color: 0xff7a59, description: o.text, fields: [["Minecraft name", "`" + o.ign + "`"], ...o.fields].map(([name, value]) => ({ name, value, inline: true })), footer: { text: o.cost ? "Be online on ShoreSMP. Only pay in-game, after staff answer here." : "Be online on ShoreSMP. Send a screenshot of your win. Prizes are free." } }],
       components: [{ type: 1, components: [{ type: 2, style: 4, label: "Close ticket", custom_id: "close" }] }]
     });
   } catch (e) { await dc(env, `/channels/${ch.id}`, "DELETE").catch(() => {}); throw e; }
@@ -107,6 +126,7 @@ async function interaction(req, env, ctx) {
 /* ---- setup check page: open your worker link to see it ---- */
 async function status(env, origin) {
   const rows = [], add = (ok, t) => rows.push(`<li>${ok ? "✅" : "❌"} ${t}</li>`); let app;
+  try { await player("Swextymc"); add(true, "ShoreSMP name and balance check works"); } catch { add(false, "ShoreSMP is blocking the name and balance check"); }
   add(!!env.CLIENT_SECRET, "CLIENT_SECRET is added");
   try { app = await dc(env, "/applications/@me"); add(true, "DISCORD_TOKEN works"); } catch { add(false, "DISCORD_TOKEN is missing or wrong"); }
   if (app) {
@@ -131,6 +151,10 @@ export default {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       if (u.pathname === "/interactions" && req.method === "POST") return await interaction(req, env, ctx);
       if (u.pathname === "/") return await status(env, u.origin);
+      if (u.pathname === "/check" && req.method === "POST") { // no login needed, tells the site if this order is allowed
+        const raw = await req.text(); if (raw.length > 8000) throw new Bad("That order is too long."); let b; try { b = JSON.parse(raw); } catch { throw new Bad("Bad order."); }
+        await checked(b || {}, site); return json({ ok: true, tickets: !!(env.DISCORD_TOKEN && env.CLIENT_SECRET) });
+      }
       if (!env.DISCORD_TOKEN || !env.CLIENT_SECRET) return json({ error: "The ticket bot is not set up yet." }, 503);
       if (u.pathname === "/login") {
         const n = u.searchParams.get("n") || ""; if (!/^[\w-]{16,64}$/.test(n)) return new Response("Bad login link", { status: 400 });
