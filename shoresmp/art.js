@@ -65,6 +65,7 @@ const ART = (() => {
     spawners: ["gggggggggggg", "g..g..g..g.g", "g..g..g..g.g", "gggggggggggg", "g..gyyyg.g.g", "g..yrryy.g.g", "ggggyrrygggg", "g..gyyyg.g.g", "g..g..g..g.g", "gggggggggggg", "h..h..h..h.h", "hhhhhhhhhhhh"],
     bases: ["....bbbbb...", "...sbbbbbb..", ".......nbbb.", "......nn.bb.", ".....nm..bb.", "....nm...bb.", "...nm....bs.", "..nm.....s..", ".nm.........", "nm..........", "m...........", "............"],
     wheel: ["....rrrr....", "..yyrrrrbb..", ".yyyyrrbbbb.", ".yyyyrrbbbb.", "vvyyyrrbbbpp", "vvvvvwwppppp", "vvvvvwwppppp", "vvbbbyyrrrpp", ".bbbbyyrrrr.", ".bbbbyyrrrr.", "..bbyyyyrr..", "....yyyy...."],
+    claim: ["..yy....yy..", ".y..y..y..y.", ".y...yy...y.", "..yyyyyyyy..", "rrrrryyrrrrr", "rrrrryyrrrrr", "dddddyyddddd", ".rrrryyrrrr.", ".rrrryyrrrr.", ".rrrryyrrrr.", ".rrrryyrrrr.", ".ddddyydddd."],
     settings: [".....gg.....", ".gg.gggg.gg.", ".gggggggggg.", "..gghhhhgg..", ".ggh....hgg.", "gggh....hggg", "gggh....hggg", ".ggh....hgg.", "..gghhhhgg..", ".gggggggggg.", ".gg.gggg.gg.", ".....gg....."],
     note: ["....yyyyyyy.", "....yyyyyyy.", "....y.....y.", "....y.....y.", "....y.....y.", "....y.....y.", ".yyyy..yyyy.", "yyyyy.yyyyy.", "yyyyy.yyyyy.", ".yyy...yyy.."]
   };
