@@ -17,7 +17,7 @@ window.SHOP = {
     { name: "Reindeer Spawner", price: 100_000_000,    stock: true, look: "cage",    color: "#a0673c", mob: "reindeer" },
     { name: "Snowman Spawner",  price: 60_000_000,     stock: true, look: "cage",    color: "#f2f8fb", mob: "snowman" },
     { name: "Skeleton Spawner", price: 9_000_000,      stock: true, look: "cage",    color: "#b4bfc4", mob: "skeleton" },
-    { name: "Enderman Spawner", price: 30_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
+    { name: "Enderman Spawner", price: 85_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
     { name: "Snowflake Gen",    price: 20_000_000_000, stock: true, look: "ice",     color: "#7cc4ff" },
     { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" }
   ],
