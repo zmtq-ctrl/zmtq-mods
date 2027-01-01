@@ -19,7 +19,8 @@ window.SHOP = {
     { name: "Skeleton Spawner", price: 9_000_000,      stock: true, look: "cage",    color: "#b4bfc4", mob: "skeleton" },
     { name: "Enderman Spawner", price: 85_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
     { name: "Snowflake Gen",    price: 20_000_000_000, stock: true, look: "ice",     color: "#7cc4ff" },
-    { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" }
+    { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" },
+    { name: "Crystal",          price: 150_000,        stock: 3650, look: "crystal", color: "#ff5fa8" }
   ],
 
   // Giveaways on the home page. Example:
