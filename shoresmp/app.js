@@ -25,14 +25,15 @@ const saveS = () => { mem.set("sound", set); $("#music").setAttribute("aria-pres
 /* ---------- helpers ---------- */
 let tt; const toast = m => { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2800); };
 async function copy(s) { try { await navigator.clipboard.writeText(s); return true; } catch { const a = document.createElement("textarea"); a.value = s; ($("#dlg").open ? $("#dlg") : document.body).append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } }
-function ticket(title, lines, note = "") {
-  const text = `**${title}**\n` + lines.filter(Boolean).join("\n"), d = $("#dlg");
-  d.innerHTML = `<h2>Your ticket is ready</h2><p>${S.discord ? "Copy it, then paste it in a ticket in our Discord." : "Copy it, then send it to staff in-game or on Discord."} ${esc(note)}</p><pre>${esc(text)}</pre><div class="row"><button class="btn" id="cp">Copy ticket</button>${S.discord ? `<a class="btn sea" href="${esc(S.discord)}" target="_blank" rel="noopener">Open Discord</a>` : ""}<button class="btn sea" id="cl">Close</button></div>`;
-  $("#cp").onclick = async () => toast(await copy(text) ? "Ticket copied" : "Couldn't copy. Select the text instead."); $("#cl").onclick = () => d.close(); d.showModal(); fx(523, 659, 784);
+async function ticket(title, lines, note = "") {
+  const text = `**${title}**\n` + lines.filter(Boolean).join("\n"), d = $("#dlg"), ok = await copy(text), ch = S.ticketChannel || S.discord;
+  d.innerHTML = `<h2>${ok ? "Order copied!" : "Almost done!"}</h2><ol class="steps"><li>Press the button to open our Discord.</li><li>Open a ticket there.</li><li>${ok ? "Paste your order in it (Ctrl+V, or hold and tap Paste)." : "Copy the order below and paste it in."}</li></ol><pre>${esc(text)}</pre><p class="small muted">${esc(note)}</p><div class="row">${ch ? `<a class="btn" href="${esc(ch)}" target="_blank" rel="noopener">Open a ticket in Discord</a>` : ""}<button class="btn sea" id="cp">Copy again</button><button class="btn sea" id="cl">Close</button></div>${S.ticketChannel && S.discord ? `<p class="small">Not in our Discord yet? <a href="${esc(S.discord)}" target="_blank" rel="noopener">Join first</a>, then press the button.</p>` : ""}`;
+  $("#cp").onclick = async () => toast(await copy(text) ? "Order copied" : "Couldn't copy. Select the text instead."); $("#cl").onclick = () => d.close(); d.showModal(); fx(523, 659, 784);
 }
+
 /* ---------- Discord tickets (see the shoresmp-bot folder) ---------- */
 const BOT = (S.ticketApi || "").replace(/\/+$/, ""), ses = { get: k => { try { return sessionStorage.getItem("swexty-" + k); } catch { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem("swexty-" + k) : sessionStorage.setItem("swexty-" + k, v); } catch {} } };
-const goText = () => !BOT ? "Make my ticket" : mem.get("login", "") ? "Open my ticket" : "Log in with Discord to order";
+const goText = () => !BOT ? "Order on Discord" : mem.get("login", "") ? "Open my ticket" : "Log in with Discord to order";
 function login() {
   const n = crypto.randomUUID(); ses.set("nonce", n);
   ses.set("draft", JSON.stringify({ hash: location.hash, card: $(".card[aria-pressed=true]")?.dataset.i, tab: $(".tabs [aria-pressed=true]")?.dataset.t, v: $$("#main input,#main textarea,#main select").filter(e => e.id).map(e => [e.id, e.value]) }));
