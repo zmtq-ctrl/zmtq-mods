@@ -1,0 +1,114 @@
+/* Every picture on the site is drawn here with code. */
+const ART = (() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rnd = s => { let t = (s * 9301 + 49297) % 233280; return () => (t = (t * 9301 + 49297) % 233280) / 233280; };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return "rgb(" + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, v * k | 0))) + ")"; };
+
+  // one 16x16 block face
+  function face(look, color, k, seed) {
+    const c = document.createElement("canvas"); c.width = c.height = 16;
+    const g = c.getContext("2d"), r = rnd(seed);
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    if (look === "cage") {
+      for (let i = 0; i < 16; i++) for (const b of [0, 5, 10, 15]) { px(i, b, 1, 1, shade("#5b7f95", k * (.8 + r() * .35))); px(b, i, 1, 1, shade("#5b7f95", k * (.8 + r() * .35))); }
+      for (const a of [0, 15]) for (const b of [0, 15]) px(a, b, 1, 1, shade("#a9cad6", k));
+    } else {
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(x, y, 1, 1, shade(color, k * (.82 + (r() * 4 | 0) * .09)));
+      if (look === "ice") for (let i = 0; i < 5; i++) { const x = r() * 11 | 0, y = r() * 13 | 0; for (let j = 0; j < 4; j++) px(x + j, y + (j >> 1), 1, 1, shade("#e8f8ff", k)); }
+      if (look === "crystal") for (let i = 0; i < 9; i++) px(r() * 15 | 0, r() * 15 | 0, 2, 1, shade("#f1d5ff", k));
+      if (look === "gold") { px(0, 0, 16, 1, shade("#fff2a8", k)); px(0, 15, 16, 1, shade("#9a6410", k)); px(6, 6, 4, 4, shade("#fff2a8", k)); }
+    }
+    return c;
+  }
+  function cube(g, cx, cy, s, look, color, back) {
+    const u = s / 16, d = (f, a, b, c2, d2, e, h) => { g.setTransform(a, b, c2, d2, e, h); g.drawImage(f, 0, 0); };
+    const w = u, h = u / 2, H = 8 * u;
+    if (back) { // far walls and floor of a cage
+      d(face(look, color, .45, 4), w, h, 0, u, cx, cy - 2 * H); d(face(look, color, .5, 5), w, -h, 0, u, cx - s, cy - H);
+      d(face(look, color, .4, 6), w, h, -w, h, cx, cy);
+    } else {
+      d(face(look, color, .72, 1), w, h, 0, u, cx - s, cy - H); d(face(look, color, .5, 2), w, -h, 0, u, cx, cy);
+      d(face(look, color, 1.08, 3), w, h, -w, h, cx, cy - 2 * H);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function block(c, look, color, snow) {
+    c.width = 160; c.height = 120; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    c.style.setProperty("--glow", look === "cage" ? "#1d4a5c" : color + "55");
+    const S = 42, cy = 62;
+    if (look === "cage") {
+      cube(g, 80, cy, S, "cage", color, true);
+      g.fillStyle = color + "40"; g.fillRect(52, 36, 56, 56);
+      cube(g, 80, 66, 25, "solid", color);
+      g.fillStyle = "#ffd45e"; [[56, 78], [101, 70], [68, 40], [96, 92], [88, 46]].forEach(p => g.fillRect(p[0], p[1], 3, 3));
+      cube(g, 80, cy, S, "cage", color);
+    } else cube(g, 80, cy, S, look, color);
+    if (snow && look === "cage") {
+      g.setTransform(S / 16, S / 32, -S / 16, S / 32, 80, cy - S);
+      const r = rnd(8); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { g.fillStyle = ["#fff", "#eaf6fb", "#d9edf5"][r() * 3 | 0]; g.fillRect(x, y, 1.05, 1.05); }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let i = 0; i < 42; i += 3) { const h = 3 + r() * 5 | 0; g.fillStyle = "#cfe6ef"; g.fillRect(38 + i, cy - 21 + i / 2 | 0, 3, h); g.fillStyle = "#b4d3df"; g.fillRect(80 + i, cy - i / 2 | 0, 3, h); }
+    }
+  }
+
+  const P = { k: "#06121c", r: "#ff7a59", d: "#b8432a", y: "#ffd45e", w: "#eefaf7", b: "#5fd7dc", s: "#2aa7b8", n: "#8a5a34", m: "#5d3a20", g: "#8ea7b3", h: "#55707e", p: "#b070ff", v: "#6fe05a" };
+  const ICON = {
+    home: ["......rr....", ".....rrrr...", "....rrrrrr..", "...rrrrrrrd.", "..rrrrrrrrdd", "...wwwwwww..", "...wbbwmmw..", "...wbbwmmw..", "...wwwwmyw..", "...wwwwmmw..", "..vvvvvvvvv.", "............"],
+    spawners: ["gggggggggggg", "g..g..g..g.g", "g..g..g..g.g", "gggggggggggg", "g..gyyyg.g.g", "g..yrryy.g.g", "ggggyrrygggg", "g..gyyyg.g.g", "g..g..g..g.g", "gggggggggggg", "h..h..h..h.h", "hhhhhhhhhhhh"],
+    shop: ["............", ".nnnnnnnnnn.", "nnnnnnnnnnnn", "nmmmmmmmmmmn", "nnnnnwwnnnnn", "mmmmmwgmmmmm", "nnnnnggnnnnn", "nnnnnnnnnnnn", "nnnnnnnnnnnn", "nmmmmmmmmmmn", "mmmmmmmmmmmm", "............"],
+    bases: ["....bbbbb...", "...sbbbbbb..", ".......nbbb.", "......nn.bb.", ".....nm..bb.", "....nm...bb.", "...nm....bs.", "..nm.....s..", ".nm.........", "nm..........", "m...........", "............"],
+    wheel: ["....rrrr....", "..yyrrrrbb..", ".yyyyrrbbbb.", ".yyyyrrbbbb.", "vvyyyrrbbbpp", "vvvvvwwppppp", "vvvvvwwppppp", "vvbbbyyrrrpp", ".bbbbyyrrrr.", ".bbbbyyrrrr.", "..bbyyyyrr..", "....yyyy...."],
+    packs: [".ssssssssss.", ".bsbsbsbsbs.", ".ssssssssss.", ".ssssyyssss.", ".sssyyyysss.", ".ssyywwyyss.", ".ssyywwyyss.", ".sssyyyysss.", ".ssssyyssss.", ".ssssssssss.", ".bsbsbsbsbs.", ".ssssssssss."],
+    settings: [".....gg.....", ".gg.gggg.gg.", ".gggggggggg.", "..gghhhhgg..", ".ggh....hgg.", "gggh....hggg", "gggh....hggg", ".ggh....hgg.", "..gghhhhgg..", ".gggggggggg.", ".gg.gggg.gg.", ".....gg....."],
+    note: ["....yyyyyyy.", "....yyyyyyy.", "....y.....y.", "....y.....y.", "....y.....y.", "....y.....y.", ".yyyy..yyyy.", "yyyyy.yyyyy.", "yyyyy.yyyyy.", ".yyy...yyy.."]
+  };
+  function icon(name) {
+    const c = document.createElement("canvas"); c.width = c.height = 12; const g = c.getContext("2d");
+    ICON[name].forEach((row, y) => [...row].forEach((ch, x) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(x, y, 1, 1); } })); return c;
+  }
+
+  // ---- animated night shore ----
+  const sky = document.getElementById("sky"), g = sky.getContext("2d"); let W, H, base, t = 0, LX, horizon;
+  const R = (c, x, y, w, h) => { c.fillStyle = R.col; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  function size() {
+    const b = sky.parentElement.getBoundingClientRect(); W = sky.width = Math.ceil(b.width / 4); H = sky.height = Math.ceil(b.height / 4);
+    horizon = Math.round(H * .62); base = document.createElement("canvas"); base.width = W; base.height = H; paint(base.getContext("2d")); frame();
+  }
+  const put = (c, col, x, y, w, h) => { R.col = col; R(c, x, y, w, h); };
+  function paint(c) {
+    const r = rnd(21), cols = ["#0b1638", "#122048", "#1c2c5b", "#2c3a6d", "#4a4a7e", "#75587f", "#a9687a", "#d98270"];
+    cols.forEach((k, i) => put(c, k, 0, horizon * i / 8, W, horizon / 8 + 1));
+    for (let i = 1; i < 8; i++) for (let x = 0; x < W; x += 2) { put(c, cols[i], x, horizon * i / 8 - 1, 1, 1); put(c, cols[i - 1], x + 1, horizon * i / 8 + 1, 1, 1); }
+    for (let i = 0; i < W * horizon / 190; i++) put(c, r() > .7 ? "#fff6d8" : "#8fa6d8", r() * W, r() * horizon * .6, 1, 1);
+    const mx = W * .56, my = horizon * .26; for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y < 82) put(c, (x + 3) ** 2 + (y + 2) ** 2 < 46 ? "#fff3cf" : "#e9d6a4", mx + x, my + y, 1, 1);
+    for (let i = 0; i < 7; i++) { const x = r() * W, y = horizon * (.45 + r() * .35), w = 18 + r() * 34; put(c, "#8c6686", x, y, w, 2); put(c, "#b87d86", x + 5, y - 2, w * .6, 2); }
+    for (let x = 0; x < W; x += 4) { const h = 7 + Math.sin(x * .03) * 5 + Math.sin(x * .09 + 2) * 3; put(c, "#35385f", x, horizon - h, 4, h); }
+    ["#1f5c7c", "#1a4f6f", "#164463", "#123956", "#0f304a"].forEach((k, i) => put(c, k, 0, horizon + (H - horizon) * i / 5, W, H));
+    // islet + lighthouse
+    const wide = W > 190, L = Math.min(H * (wide ? .68 : .42), 150); LX = W * (wide ? .78 : .74); const by = H - 14, tw = L * .2, ty = by - L;
+    for (let i = 0; i < 70; i++) { const a = r() * 2 - 1, w = 8 + r() * 12, y = by - 4 + Math.abs(a) * 9 - r() * 7; put(c, ["#2b3c4d", "#3b5063", "#506a7c", "#22303f"][r() * 4 | 0], LX + a * L * .46 - w / 2, y, w, 9); }
+    for (let y = 0; y < L * .74; y++) {
+      const q = y / (L * .74), half = Math.round(tw * (.55 + q * .35)), red = (q * 6 | 0) % 2 === 0, Y = by - L * .74 + y - 2;
+      for (let x = -half; x <= half; x++) { const s = x / half, k = s < -.6 ? .82 : s < .2 ? 1 : s < .65 ? .8 : .58; put(c, shade(red ? "#ff7a59" : "#f6efe0", k), LX + x, Y, 1, 1); }
+    }
+    const gy = by - L * .74 - 2, gw = tw * .85; put(c, "#22303f", LX - gw, gy - 3, gw * 2, 4); put(c, "#8ea7b3", LX - gw, gy - 8, gw * 2, 1); for (let x = -gw; x < gw; x += 4) put(c, "#8ea7b3", LX + x, gy - 8, 1, 5);
+    const lh = L * .13; put(c, "#6b4a18", LX - tw * .5, gy - 3 - lh, tw, lh); put(c, "#ffd45e", LX - tw * .5 + 1, gy - 3 - lh, tw - 2, lh); put(c, "#fff6d0", LX - tw * .2, gy - 3 - lh, tw * .4, lh); put(c, "#22303f", LX - tw * .28, gy - 3 - lh, 1, lh); put(c, "#22303f", LX + tw * .28, gy - 3 - lh, 1, lh);
+    for (let i = 0; i < 7; i++) put(c, i % 2 ? "#b8432a" : "#d65a3c", LX - tw * (.7 - i * .09), gy - 3 - lh - (i + 1) * 2, tw * 2 * (.7 - i * .09), 2); put(c, "#eefaf7", LX - 1, gy - lh - 22, 2, 6);
+    if (ART.winter) { put(c, "#f4fcff", LX - tw * .6, gy - 6 - lh, tw * 1.2, 2); put(c, "#f4fcff", LX - gw, gy - 4, gw * 2, 1); for (let x = -L * .4; x < L * .4; x += 5) put(c, "#e4f4fa", LX + x, by - 6 + Math.abs(x) * .16, 6, 3); }
+    [.25, .5].forEach(q => { const y = gy + L * .74 * q; put(c, "#22303f", LX - 4, y, 7, 9); put(c, "#ffd45e", LX - 3, y + 1, 5, 7); put(c, "#22303f", LX - 1, y + 1, 1, 7); });
+    put(c, "#22303f", LX - 6, by - 17, 11, 16); put(c, "#6d4327", LX - 5, by - 16, 9, 15); put(c, "#ffd45e", LX + 1, by - 9, 1, 2);
+    ART.lamp = { x: LX, y: gy - 3 - lh / 2, r: L * .2 };
+  }
+  function frame() {
+    g.drawImage(base, 0, 0);
+    const q = ART.lamp, sw = Math.sin(t * .03), dir = sw < 0 ? -1 : 1, len = Math.abs(sw) * W;
+    for (let d = 8; d < len; d += 2) { const hh = 2 + d * .13; g.fillStyle = `rgba(255,226,140,${Math.max(0, .34 * (1 - d / (W * 1.05)))})`; g.fillRect(Math.round(q.x + dir * d), Math.round(q.y - hh + d * .05), 2, Math.round(hh * 2)); }
+    const r = rnd(77); for (let i = 0; i < (H - horizon) * W / 110; i++) { const y = horizon + 1 + r() * (H - horizon), x = (r() * W + t * (.1 + (y - horizon) * .006)) % W, near = Math.abs(x - W * .56) < 12; if (Math.abs(x - LX) < q.r * (y > H - 30 ? 2.6 : 1.05)) continue; g.fillStyle = near ? "#ffe3a6" : r() > .5 ? "#3c86a0" : "#2a6c8b"; g.fillRect(x | 0, y | 0, 3 + (y - horizon) * .07, 1); }
+  }
+  // ---- snow ----
+  const sn = document.getElementById("snow"), sg = sn.getContext("2d"); let fl = [];
+  function snowSize() { sn.width = innerWidth / 3; sn.height = innerHeight / 3; fl = Array.from({ length: Math.min(70, innerWidth / 16) }, () => ({ x: Math.random() * sn.width, y: Math.random() * sn.height, v: .25 + Math.random() * .5, s: Math.random() > .7 ? 2 : 1 })); snow(); }
+  function snow() { sg.clearRect(0, 0, sn.width, sn.height); sg.fillStyle = "#f4fcff"; fl.forEach(f => { f.y += f.v; f.x += Math.sin(f.y * .05) * .2; if (f.y > sn.height) { f.y = -2; f.x = Math.random() * sn.width; } sg.fillRect(f.x | 0, f.y | 0, f.s, f.s); }); }
+  let last = 0; function loop(n) { if (n - last > 70) { last = n; t++; if (scrollY < innerHeight) frame(); if (ART.winter) snow(); } requestAnimationFrame(loop); }
+  return { still, block, icon, size, start() { size(); snowSize(); if (!still) requestAnimationFrame(loop); addEventListener("resize", () => { size(); snowSize(); }); } };
+})();
