@@ -20,7 +20,14 @@ const ART = (() => {
     }
     return c;
   }
-  function cube(g, cx, cy, s, look, color, back) {
+  const MOB = { // [x, y, w, h, color] on a 16x16 face
+    skeleton: [[3, 6, 4, 3, "#1b2328"], [10, 6, 4, 3, "#1b2328"], [7, 10, 2, 1, "#4b565c"], [3, 12, 11, 2, "#1b2328"]],
+    snowman: [[3, 4, 3, 3, "#16202a"], [10, 4, 3, 3, "#16202a"], [6, 8, 5, 2, "#ff8a2b"], [3, 12, 2, 2, "#16202a"], [7, 13, 2, 2, "#16202a"], [11, 12, 2, 2, "#16202a"]],
+    enderman: [[1, 7, 5, 2, "#e79bff"], [3, 7, 2, 2, "#b02cf0"], [10, 7, 5, 2, "#e79bff"], [11, 7, 2, 2, "#b02cf0"]],
+    reindeer: [[2, 5, 3, 3, "#1c120a"], [11, 5, 3, 3, "#1c120a"], [4, 9, 8, 6, "#d8b48a"], [6, 9, 4, 3, "#ff3b30"]]
+  };
+  function mobFace(m) { const c = document.createElement("canvas"); c.width = c.height = 16; const g = c.getContext("2d"); MOB[m].forEach(([x, y, w, h, k]) => { g.fillStyle = k; g.fillRect(x, y, w, h); }); return c; }
+  function cube(g, cx, cy, s, look, color, back, mob) {
     const u = s / 16, d = (f, a, b, c2, d2, e, h) => { g.setTransform(a, b, c2, d2, e, h); g.drawImage(f, 0, 0); };
     const w = u, h = u / 2, H = 8 * u;
     if (back) { // far walls and floor of a cage
@@ -28,18 +35,19 @@ const ART = (() => {
       d(face(look, color, .4, 6), w, h, -w, h, cx, cy);
     } else {
       d(face(look, color, .72, 1), w, h, 0, u, cx - s, cy - H); d(face(look, color, .5, 2), w, -h, 0, u, cx, cy);
+      if (MOB[mob]) d(mobFace(mob), w, h, 0, u, cx - s, cy - H);
       d(face(look, color, 1.08, 3), w, h, -w, h, cx, cy - 2 * H);
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
-  function block(c, look, color, snow) {
+  function block(c, look, color, snow, mob) {
     c.width = 160; c.height = 120; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     c.style.setProperty("--glow", look === "cage" ? "#1d4a5c" : color + "55");
     const S = 42, cy = 62;
     if (look === "cage") {
       cube(g, 80, cy, S, "cage", color, true);
       g.fillStyle = color + "40"; g.fillRect(52, 36, 56, 56);
-      cube(g, 80, 66, 25, "solid", color);
+      cube(g, 80, 66, 28, "solid", color, false, mob);
       g.fillStyle = "#ffd45e"; [[56, 78], [101, 70], [68, 40], [96, 92], [88, 46]].forEach(p => g.fillRect(p[0], p[1], 3, 3));
       cube(g, 80, cy, S, "cage", color);
     } else cube(g, 80, cy, S, look, color);
@@ -55,10 +63,8 @@ const ART = (() => {
   const ICON = {
     home: ["......rr....", ".....rrrr...", "....rrrrrr..", "...rrrrrrrd.", "..rrrrrrrrdd", "...wwwwwww..", "...wbbwmmw..", "...wbbwmmw..", "...wwwwmyw..", "...wwwwmmw..", "..vvvvvvvvv.", "............"],
     spawners: ["gggggggggggg", "g..g..g..g.g", "g..g..g..g.g", "gggggggggggg", "g..gyyyg.g.g", "g..yrryy.g.g", "ggggyrrygggg", "g..gyyyg.g.g", "g..g..g..g.g", "gggggggggggg", "h..h..h..h.h", "hhhhhhhhhhhh"],
-    shop: ["............", ".nnnnnnnnnn.", "nnnnnnnnnnnn", "nmmmmmmmmmmn", "nnnnnwwnnnnn", "mmmmmwgmmmmm", "nnnnnggnnnnn", "nnnnnnnnnnnn", "nnnnnnnnnnnn", "nmmmmmmmmmmn", "mmmmmmmmmmmm", "............"],
     bases: ["....bbbbb...", "...sbbbbbb..", ".......nbbb.", "......nn.bb.", ".....nm..bb.", "....nm...bb.", "...nm....bs.", "..nm.....s..", ".nm.........", "nm..........", "m...........", "............"],
     wheel: ["....rrrr....", "..yyrrrrbb..", ".yyyyrrbbbb.", ".yyyyrrbbbb.", "vvyyyrrbbbpp", "vvvvvwwppppp", "vvvvvwwppppp", "vvbbbyyrrrpp", ".bbbbyyrrrr.", ".bbbbyyrrrr.", "..bbyyyyrr..", "....yyyy...."],
-    packs: [".ssssssssss.", ".bsbsbsbsbs.", ".ssssssssss.", ".ssssyyssss.", ".sssyyyysss.", ".ssyywwyyss.", ".ssyywwyyss.", ".sssyyyysss.", ".ssssyyssss.", ".ssssssssss.", ".bsbsbsbsbs.", ".ssssssssss."],
     settings: [".....gg.....", ".gg.gggg.gg.", ".gggggggggg.", "..gghhhhgg..", ".ggh....hgg.", "gggh....hggg", "gggh....hggg", ".ggh....hgg.", "..gghhhhgg..", ".gggggggggg.", ".gg.gggg.gg.", ".....gg....."],
     note: ["....yyyyyyy.", "....yyyyyyy.", "....y.....y.", "....y.....y.", "....y.....y.", "....y.....y.", ".yyyy..yyyy.", "yyyyy.yyyyy.", "yyyyy.yyyyy.", ".yyy...yyy.."]
   };

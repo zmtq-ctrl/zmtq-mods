@@ -5,29 +5,24 @@
 window.SHOP = {
   name: "Swexty Shoresmp",
   ip: "swextysmp.minehut.gg",
-  discord: "",              // paste your invite here, like "https://discord.gg/abc123"
+  discord: "https://discord.gg/cD8ZfxnVh6",   // your Discord invite (the Join button)
   ordersOpen: true,         // false = base orders closed
   showVerse: true,          // false = hide the verse of the day
   season: "auto",           // "auto", "winter" or "normal"
 
   // stock: a number, true (in stock) or 0 (sold out).   min: smallest amount you sell
   // look: "cage" (spawner), "ice", "crystal" or "gold"   color: what glows inside
+  // mob: face inside a cage: "reindeer", "snowman", "skeleton" or "enderman"
   items: [
-    { name: "Skeleton Spawner",   price: 9_000_000,      stock: true, look: "cage",    color: "#dfe6ea" },
-    { name: "Cow Spawner",        price: 10_000_000,     stock: true, look: "cage",    color: "#8a5a3c" },
-    { name: "Iron Golem Spawner", price: 15_000_000,     stock: true, look: "cage",    color: "#d9c9b4" },
-    { name: "Zombie Spawner",     price: 8_000_000,      stock: true, look: "cage",    color: "#58a05a" },
-    { name: "Blaze Spawner",      price: 40_000_000,     stock: true, look: "cage",    color: "#ffb52e" },
-    { name: "Creeper Spawner",    price: 25_000_000,     stock: true, look: "cage",    color: "#6fe05a" },
-    { name: "Ice Generator",      price: 500_000_000,    stock: true, look: "ice",     color: "#7cc4ff" },
-    { name: "Crystal Generator",  price: 2_000_000_000,  stock: true, look: "crystal", color: "#b070ff" }
+    { name: "Reindeer Spawner", price: 100_000_000,    stock: true, look: "cage",    color: "#a0673c", mob: "reindeer" },
+    { name: "Snowman Spawner",  price: 60_000_000,     stock: true, look: "cage",    color: "#f2f8fb", mob: "snowman" },
+    { name: "Skeleton Spawner", price: 9_000_000,      stock: true, look: "cage",    color: "#b4bfc4", mob: "skeleton" },
+    { name: "Enderman Spawner", price: 30_000_000,     stock: true, look: "cage",    color: "#2c2138", mob: "enderman" },
+    { name: "Snowflake Gen",    price: 20_000_000_000, stock: true, look: "ice",     color: "#7cc4ff" },
+    { name: "Patron Gen",       price: 80_000_000_000, stock: true, look: "crystal", color: "#9a5cff" }
   ],
 
-  // Things other players sell. Example:
-  // { name: "Elytra", seller: "PlayerName", price: 50_000_000, stock: 3, look: "crystal", color: "#b9a8ff" },
-  playerItems: [],
-
   // Giveaways on the home page. Example:
-  // { prize: "10 Cow Spawners", winners: 1, ends: "2027-01-15T20:00:00" },
+  // { prize: "10 Skeleton Spawners", winners: 1, ends: "2027-01-15T20:00:00" },
   giveaways: []
 };
