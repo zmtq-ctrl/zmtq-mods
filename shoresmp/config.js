@@ -8,11 +8,16 @@ window.SHOP = {
   discord: "https://discord.gg/cD8ZfxnVh6",   // your Discord invite (the Join button)
   ticketChannel: "https://discord.com/channels/1532474013136195624/1532477371456819363",        // link to the Discord channel with your ticket button. Empty = uses your invite
   claimChannel: "",         // link to your giveaway claim channel. Empty = uses ticketChannel, then your invite
-  ticketApi: "https://swexty-tickets.swextymc.workers.dev",            // your ticket bot link (ends in .workers.dev). Empty = buyers copy the ticket themselves
+  ticketApi: "https://swexty-tickets.swextymc.workers.dev",            // your ticket link (ends in .workers.dev). Empty = buyers copy the ticket themselves
+
+  // People who can see and answer EVERY ticket. Use their Discord ID, like "123456789012345678".
+  // You don't need to add yourself. Everyone else only sees their own tickets.
+  staff: [],
+
   sellerName: "Swextymc",   // your ShoreSMP name, used for live stock
   ordersOpen: true,         // false = base orders closed
   showVerse: true,          // false = hide the verse of the day
-  season: "auto",           // "auto", "winter" or "normal"
+  season: "july4",          // "july4" (4th of July), "winter", "normal", or "auto" (changes by date)
 
   // stock: a number, true (in stock) or 0 (sold out).   min: smallest amount you sell
   // live: "crystals" = stock follows the sellerName account on ShoreSMP by itself (stock is only the backup number)
