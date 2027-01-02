@@ -148,10 +148,35 @@ const ART = (() => {
       g.globalAlpha = a < 14 ? .5 : .2; g.fillStyle = main; for (let i = 0; i < 9; i++) { const x = f.x - 12 + r() * 20, y = horizon + 2 + r() * (H - horizon) * .5; if (!tower(x, y) && !tower(x + 5, y)) g.fillRect(x | 0, y | 0, 5, 1); } g.globalAlpha = 1; // glow on the water
     }
   }
+  // ---- the sea floor at the bottom of every page ----
+  const reef = document.getElementById("reef"), q2 = reef.getContext("2d"); let RW, RH, floor, fish = [], weeds = [];
+  function reefSize() {
+    RW = reef.width = Math.ceil(innerWidth / 4); RH = reef.height = 70; floor = document.createElement("canvas"); floor.width = RW; floor.height = RH; const c = floor.getContext("2d"), r = rnd(51), top = x => RH - 13 - Math.round(Math.sin(x * .035) * 3 + Math.sin(x * .011 + 1) * 4);
+    for (let x = 0; x < RW; x++) { const y = top(x); put(c, "#f0d69b", x, y, 1, 2); put(c, "#d5ae69", x, y + 2, 1, 5); put(c, "#a67f48", x, y + 7, 1, RH); }
+    for (let i = 0; i < RW / 5; i++) { const x = r() * RW | 0; put(c, r() > .5 ? "#e7c98a" : "#b98f54", x, top(x) + 3 + r() * 8, 2, 1); }
+    const coral = ART.july ? ["#e0394a", "#f5f7ff", "#5b8cff"] : ["#ff7a59", "#ffd45e", "#b070ff"];
+    for (let x = 14; x < RW - 10; x += 34 + r() * 40 | 0) {
+      const y = top(x), k = coral[r() * 3 | 0], kind = r() * 3 | 0;
+      if (kind === 0) for (const [a, b, h] of [[0, 0, 12], [-4, 5, 7], [-4, 5, 1], [4, 3, 8], [-3, 5, 1], [1, 3, 3]]) put(c, shade(k, .85 + (h % 3) * .1), x + a, y - b - h, h === 1 ? 4 : 2, h);
+      if (kind === 1) for (let i = 0; i < 7; i++) put(c, shade(k, 1 - i * .07), x - 2 - Math.min(i, 6 - i), y - 7 + i, 5 + Math.min(i, 6 - i) * 2, 1);
+      if (kind === 2) { put(c, "#55707e", x - 5, y - 5, 12, 7); put(c, "#7d95a1", x - 4, y - 6, 8, 3); put(c, "#3b5063", x - 5, y, 12, 2); }
+    }
+    const cx = RW * .7 | 0, cy = top(cx) - 9; put(c, "#3d2413", cx - 1, cy - 1, 17, 12); put(c, "#8a5a34", cx, cy, 15, 10); put(c, "#a8713f", cx, cy, 15, 2); put(c, "#3d2413", cx, cy + 4, 15, 1); put(c, "#ffd45e", cx + 6, cy + 3, 3, 4); // treasure chest
+    weeds = Array.from({ length: RW / 15 | 0 }, () => { const x = r() * RW | 0; return { x, y: top(x), h: 8 + r() * 20 | 0, k: r() > .5 ? "#2f9e6b" : "#1f7a5a" }; }).filter(w => w.x < cx - 4 || w.x > cx + 18);
+    const fk = ART.july ? [["#e0394a", "#ffc2c6"], ["#f5f7ff", "#b4c4ee"], ["#5b8cff", "#c3d6ff"]] : [["#ff7a59", "#ffd45e"], ["#ffd45e", "#fff6d8"], ["#5fd7dc", "#eefaf7"]];
+    fish = Array.from({ length: Math.min(9, 3 + RW / 60 | 0) }, (_, i) => ({ x: r() * RW, y: 8 + r() * 34, v: (.25 + r() * .5) * (i % 2 ? 1 : -1), k: fk[i % 3], big: r() > .6 })); reefFrame();
+  }
+  function reefFrame() {
+    q2.clearRect(0, 0, RW, RH);
+    for (const w of weeds) for (let i = 0; i < w.h; i++) put(q2, i % 4 < 2 ? w.k : shade(w.k, 1.25), w.x + Math.sin(t * .05 + i * .28 + w.x) * (i / w.h) * 2.5, w.y - i, 2, 1);
+    q2.drawImage(floor, 0, 0);
+    for (const f of fish) { f.x += f.v; if (f.x > RW + 12) f.x = -12; if (f.x < -12) f.x = RW + 12; const d = f.v > 0 ? 1 : -1, n = f.big ? 2 : 1, y = f.y + Math.sin(t * .04 + f.y) * 2, b = (a, h, w, e, k) => put(q2, k, f.x + (d > 0 ? a : -a - w) * n, y + h * n, w * n, e * n); b(-3, 0, 6, 3, f.k[0]); b(-2, -1, 4, 5, f.k[0]); b(-2, 1, 4, 1, f.k[1]); b(-5, (t >> 2) % 2 ? -1 : 0, 2, 4, f.k[0]); b(1, 0, 1, 1, "#06121c"); }
+    const r = rnd(9); for (let i = 0; i < 16; i++) { const x = r() * RW, s = .3 + r() * .4, y = RH - 14 - ((t * s + r() * RH) % (RH - 14)); put(q2, "#8fd3ea", x + Math.sin(y * .2) * 1.5, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
+  }
   // ---- snow ----
   const sn = document.getElementById("snow"), sg = sn.getContext("2d"); let fl = [];
   function snowSize() { sn.width = innerWidth / 3; sn.height = innerHeight / 3; fl = Array.from({ length: Math.min(70, innerWidth / 16) }, () => ({ x: Math.random() * sn.width, y: Math.random() * sn.height, v: .25 + Math.random() * .5, s: Math.random() > .7 ? 2 : 1 })); snow(); }
   function snow() { sg.clearRect(0, 0, sn.width, sn.height); sg.fillStyle = "#f4fcff"; fl.forEach(f => { f.y += f.v; f.x += Math.sin(f.y * .05) * .2; if (f.y > sn.height) { f.y = -2; f.x = Math.random() * sn.width; } sg.fillRect(f.x | 0, f.y | 0, f.s, f.s); }); }
-  let last = 0; function loop(n) { if (n - last > 70) { last = n; t++; if (scrollY < innerHeight) frame(); if (ART.winter) snow(); } requestAnimationFrame(loop); }
-  return { still, block, icon, size, start() { size(); snowSize(); if (!still) requestAnimationFrame(loop); addEventListener("resize", () => { size(); snowSize(); }); } };
+  let last = 0; function loop(n) { if (n - last > 70) { last = n; t++; if (scrollY < innerHeight) frame(); if (reef.getBoundingClientRect().top < innerHeight) reefFrame(); if (ART.winter) snow(); } requestAnimationFrame(loop); }
+  return { still, block, icon, size, start() { size(); snowSize(); reefSize(); if (!still) requestAnimationFrame(loop); addEventListener("resize", () => { size(); snowSize(); reefSize(); }); } };
 })();

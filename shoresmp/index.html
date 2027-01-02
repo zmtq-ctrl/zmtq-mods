@@ -9,7 +9,7 @@
 <meta property="og:description" content="Buy spawners and gens, or order a custom base.">
 <meta name="theme-color" content="#ff7a59">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -22,11 +22,18 @@
 <div id="scene" aria-hidden="true"><canvas id="sky"></canvas><div class="shoreline"></div></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1"><noscript>Turn on JavaScript to use this website.</noscript></main>
-<footer><p id="foot"></p><p>Fan-made. Not part of Mojang, Microsoft, Shore SMP or Shore Builders.</p></footer>
+<footer>
+  <div class="foot"><div><b id="foot"></b><p>Spawners, gens and bases on ShoreSMP.</p></div>
+  <div><b>Our Minecraft server</b><p><button class="link" id="ip"></button></p></div>
+  <div><b>Need help?</b><p><a href="#/tickets">Open your tickets</a></p></div></div>
+  <p class="foot small">Fan-made. Not part of Mojang, Microsoft, Shore SMP or Shore Builders.</p>
+  <canvas id="reef" aria-hidden="true"></canvas>
+</footer>
+<aside id="spot" aria-label="Spotify player" hidden></aside>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js?v=19"></script>
-<script src="art.js?v=17"></script>
-<script src="app.js?v=16"></script>
+<script src="art.js?v=18"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
