@@ -4,7 +4,7 @@
    ============================================================ */
 window.SHOP = {
   name: "Swexty Shoresmp",
-  ip: "swextysmp.minehut.gg",
+  ip: "shopsurvival.net",
   discord: "https://discord.gg/cD8ZfxnVh6",   // your Discord invite (the Join button)
   ticketChannel: "https://discord.com/channels/1532474013136195624/1532477371456819363",        // link to the Discord channel with your ticket button. Empty = uses your invite
   claimChannel: "",         // link to your giveaway claim channel. Empty = uses ticketChannel, then your invite
