@@ -14,7 +14,19 @@ const ART = (() => {
       for (const a of [0, 15]) for (const b of [0, 15]) px(a, b, 1, 1, shade("#a9cad6", k));
     } else {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(x, y, 1, 1, shade(color, k * (.82 + (r() * 4 | 0) * .09)));
-      if (look === "ice") for (let i = 0; i < 5; i++) { const x = r() * 11 | 0, y = r() * 13 | 0; for (let j = 0; j < 4; j++) px(x + j, y + (j >> 1), 1, 1, shade("#e8f8ff", k)); }
+      if (look === "ice") { // smooth blue ice: soft cloudy patches, a few lighter spots
+        const spots = Array.from({ length: 9 }, () => [r() * 16, r() * 16, 1.5 + r() * 2.5, r() > .45 ? .1 : -.08]);
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { let v = .97 + r() * .05; for (const [a, b, n, d] of spots) if (Math.abs(x - a) * 1.5 + Math.abs(y - b) * .7 < n) v += d; px(x, y, 1, 1, shade(color, k * v)); }
+        for (const [x, y, h] of [[3, 3, 3], [4, 2, 2], [10, 5, 4], [11, 4, 3], [6, 11, 3], [13, 11, 2]]) px(x, y, 1, h, shade("#9dc0ff", k * .97));
+      }
+      if (look === "amethyst") { // chunky cut facets, each lit from its top left
+        const C = ["#54398a", "#6f4ba8", "#8a5cc9", "#a678e0", "#cfa8f5", "#f3dcff"];
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+          let best = 99, two = 99, at; for (const p of [[2, 2], [8, 1], [14, 4], [5, 7], [11, 9], [1, 11], [6, 14], [14, 14]]) { const d = Math.abs(x - p[0]) + Math.abs(y - p[1]) * 1.1; if (d < best) { two = best; best = d; at = p; } else if (d < two) two = d; }
+          const s = (at[0] - x) + (at[1] - y); px(x, y, 1, 1, shade(C[two - best < 1 ? 0 : s > 3 ? 4 : s > 0 ? 3 : s > -3 ? 2 : 1], k));
+        }
+        for (const p of [[1, 1], [7, 0], [4, 6], [10, 8], [13, 13]]) px(p[0], p[1], 1, 1, shade(C[5], k));
+      }
       if (look === "crystal") for (let i = 0; i < 9; i++) px(r() * 15 | 0, r() * 15 | 0, 2, 1, shade("#f1d5ff", k));
       if (look === "gold") { px(0, 0, 16, 1, shade("#fff2a8", k)); px(0, 15, 16, 1, shade("#9a6410", k)); px(6, 6, 4, 4, shade("#fff2a8", k)); }
     }
