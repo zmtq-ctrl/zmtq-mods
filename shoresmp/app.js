@@ -5,7 +5,7 @@ const money = n => { for (const [v, s] of [[1e12, "t"], [1e9, "b"], [1e6, "m"], 
 const now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate();
 ART.winter = S.season === "winter" || (S.season === "auto" && (md >= 1201 || md <= 131));
 ART.july = S.season === "july4" || (S.season === "auto" && md >= 701 && md <= 707);
-document.documentElement.classList.toggle("winter", ART.winter); document.body.classList.toggle("july", ART.july); if (ART.july) $("meta[name=theme-color]").content = "#0a1540"; document.body.classList.toggle("winter", ART.winter);
+document.documentElement.classList.toggle("winter", ART.winter); document.body.classList.toggle("july", ART.july); if (ART.july) $("meta[name=theme-color]").content = "#0b1033"; document.body.classList.toggle("winter", ART.winter);
 const headline = ART.july ? "Get a new base for the 4th of July" : md >= 1227 || md <= 107 ? "Get a new base for New Year" : md >= 1201 ? "Get a new base for Christmas" : "Get a new base on the shore";
 
 /* ---------- sound ---------- */
@@ -70,8 +70,9 @@ const okName = n => /^[A-Za-z0-9_.]{3,17}$/.test(n);
 const nameField = `<label for="ign">Your in-game name</label><input type="text" id="ign" maxlength="17" placeholder="Steve123" autocomplete="off">`;
 const getName = () => { const v = $("#ign").value.trim(); if (!okName(v)) { $("#err").textContent = "Type your Minecraft name first (3 to 16 letters, numbers or _)."; $("#ign").focus(); fx(160, 120); return; } mem.set("ign", v); return v; };
 const stockTxt = i => !i.stock ? `Usually ${money(i.price)} each` : "each, " + (i.stock === true ? "in stock" : i.stock.toLocaleString("en-US") + " in stock") + (i.min > 1 ? `, buy ${money(i.min)} or more` : "");
-const card = (i, n, tag) => `<${tag} class="card${i.stock ? "" : " out"}" data-i="${n}" ${tag === "a" ? 'href="#/spawners"' : 'aria-pressed="false"'}><canvas data-look="${esc(i.look)}" data-color="${esc(i.color)}" data-mob="${esc(i.mob || "")}"></canvas><div><b>${esc(i.name)}</b><span class="price">${i.stock ? money(i.price) : "Sold out"}</span><span class="small muted">${stockTxt(i)}</span></div></${tag}>`;
-const drawAll = r => $$("canvas[data-look]", r).forEach(c => ART.block(c, c.dataset.look, c.dataset.color, ART.winter, c.dataset.mob));
+const PIC = { reindeer: "reindeer", snowman: "snowman", skeleton: "skeleton", enderman: "ender", ice: "ice", amethyst: "amethyst", crystal: "amethyst", sparkle: "crystal", gilded: "gilded", netherite: "nether", debris: "debris", ingot: "ingot", apple: "apple" };
+const where = i => i.shop === "blocks" ? "blocks" : "spawners", pic = i => `img/${PIC[i.mob] || PIC[i.look] || "ice"}.webp`;
+const card = (i, n, tag) => `<${tag} class="card${i.stock ? "" : " out"}" style="--glow:${esc(i.color)}" data-i="${n}" ${tag === "a" ? `href="#/${where(i)}/${n}"` : 'aria-pressed="false"'}><img src="${pic(i)}" alt="" width="480" height="480" loading="lazy"><div><b>${esc(i.name)}</b><span class="price">${i.stock ? money(i.price) : "Sold out"}</span><span class="small muted">${stockTxt(i)}</span></div></${tag}>`;
 const top_ = (t, p) => `<div class="top"><h1>${t}</h1><p>${p}</p></div>`;
 
 /* ---------- verses (King James Version) ---------- */
@@ -79,18 +80,22 @@ const V = [["This is the day which the LORD hath made; we will rejoice and be gl
 
 const order = items => items.map((i, n) => [i, n]).sort((a, b) => !a[0].stock - !b[0].stock || b[0].price - a[0].price); // best things first, sold out last
 
+const shelf = (t, p, k, n, cls) => { const l = order(S.items).filter(([i]) => where(i) === k && i.stock).slice(0, n); return l.length ? `<section class="blk"><div class="row between"><div><h2>${t}</h2><p class="muted">${p}</p></div><a class="btn sea" href="#/${k}">See all</a></div><div class="grid ${cls}">${l.map(([i, n]) => card(i, n, "a")).join("")}</div></section>` : ""; };
+
 /* ---------- pages ---------- */
 const pages = {
   "": ["Home", "home", () => {
     const v = V[Math.floor((now - now.getTimezoneOffset() * 6e4) / 864e5) % V.length], give = S.giveaways.filter(g => new Date(g.ends) > Date.now());
-    return `<div class="hero"><h1>${headline}</h1><p>Tell us what you want and a Swexty builder makes it for you. We sell spawners too.</p><div class="row"><a class="btn" href="#/bases">Order a base</a><a class="btn sea" href="#/spawners">Buy spawners</a></div></div>
-    ${S.showVerse ? `<section class="blk verse" style="margin-top:48px"><h2>Verse of the day</h2><q>${v[0]}</q><div class="row between small" style="margin:0"><b>${v[1]} (KJV)</b><span>${now.toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span></div></section>` : ""}
-    <section class="blk"><div class="row between"><div><h2>In the shop now</h2><p class="muted">You pay with in-game money.</p></div><a class="btn sea" href="#/spawners">See everything</a></div><div class="grid show">${order(S.items).filter(([i]) => i.stock).slice(0, 5).map(([i, n]) => card(i, n, "a")).join("") || `<p class="muted">Everything is sold out. Check back soon.</p>`}</div></section>
-    <section class="blk"><h2>How a base gets built</h2><ol class="trail"><li><span class="ic" data-ic="tickets"></span><h3>Tell us your idea</h3><p>Fill in the form. Add pictures or a schematic to your ticket after.</p></li><li><span class="ic" data-ic="bases"></span><h3>Agree on a price</h3><p>A builder answers in your ticket. Nothing starts until you say yes.</p></li><li><span class="ic" data-ic="home"></span><h3>Move in</h3><p>Chat with your builder while they work, then get your base.</p></li></ol><a class="btn" href="#/bases">Order a base</a></section>
+    return `<div class="hero"><h1>${headline}</h1><p>Tell us what you want and a Swexty builder makes it for you. We sell spawners, gens and rare blocks too.</p><div class="row"><a class="btn" href="#/bases">Order a base</a><a class="btn sea" href="#/spawners">Buy spawners</a></div></div>
+    ${shelf("Spawners and gens", "You pay with in-game money.", "spawners", 5, "show")}
+    ${shelf("Block market", "Rare blocks and items, traded in-game.", "blocks", 5, "row5")}
+    <section class="blk"><div class="build"><img src="img/base.webp" alt="A modern blocky house with a pool at sunset" loading="lazy" width="1600" height="900"><div class="say"><h2>We build your dream base</h2></div><ol class="trail"><li><img src="img/icon_tickets.webp" alt=""><h3>Tell us your idea</h3><p>Fill in the form, then add pictures or a schematic to your ticket.</p></li><li><img src="img/icon_bases.webp" alt=""><h3>Agree on a price</h3><p>A builder answers in your ticket. Nothing starts until you say yes.</p></li><li><img src="img/icon_home.webp" alt=""><h3>Move in</h3><p>Chat with your builder while they work, then get your base.</p></li></ol></div><div class="row" style="margin-top:22px"><a class="btn" href="#/bases">Order a base</a></div></section>
+    ${S.showVerse ? `<section class="blk verse"><h2>Verse of the day</h2><q>${v[0]}</q><div class="row between small" style="margin:0"><b>${v[1]} (KJV)</b><span>${now.toLocaleDateString("en-US", { month: "long", day: "numeric" })}</span></div></section>` : ""}
     <section class="blk"><div class="row between"><h2>Giveaways</h2><div class="row"><a class="btn" href="#/claim">I won, claim my prize</a><a class="btn sea" href="#/wheel">Go to the wheel</a></div></div>${give.length ? `<div class="grid">${give.map(g => `<div class="panel"><h3>${esc(g.prize)}</h3><p class="muted">${g.winners} winner${g.winners > 1 ? "s" : ""}<br>Ends ${new Date(g.ends).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p></div>`).join("")}</div>` : `<div class="panel muted">No giveaways right now. Check back soon.</div>`}</section>
     <section class="blk"><h2>Good to know</h2><div class="faq">${[["How do I pay?", "With in-game money on ShoreSMP. Only pay when staff are there and have answered in your ticket."], ["Who can see my ticket?", "You and our staff. Nobody else can open it."], ["How do I know it's really staff?", "Real staff have a green Staff tag next to their name in your ticket. If someone messages you somewhere else, ask about it in your ticket first."], ["Can I send pictures and files?", "Yes, in your ticket. Files are scanned for viruses before anyone can download them."]].map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}</div></section>`;
-  }, () => $$(".ic").forEach(e => e.append(ART.icon(e.dataset.ic)))],
-  spawners: ["Spawners", "spawners", () => top_("Spawner shop", "Pick what you want and we open a ticket for you. Staff meet you in-game to trade.") + shop(S.items), () => wireShop(S.items)],
+  }],
+  spawners: ["Spawners", "spawners", () => top_("Spawner shop", "Pick what you want and we open a ticket for you. Staff meet you in-game to trade.") + shop(S.items, "spawners"), n => wireShop(S.items, n, "spawners")],
+  blocks: ["Blocks", "blocks", () => top_("Block market", "Netherite, ancient debris, gilded blackstone and more. Staff meet you in-game to trade.") + shop(S.items, "blocks"), n => wireShop(S.items, n, "blocks")],
   bases: ["Bases", "bases", () => top_("Order a base", "A builder talks about the price with you before they start.") + `<div class="tabs"><button data-t="0" aria-pressed="true">Custom build</button><button data-t="1" aria-pressed="false">I have a schematic</button></div>
     <div class="cols" style="margin-top:0"><div class="panel"><div id="t0"><label for="what" style="margin-top:0">What do you want built?</label><textarea id="what" maxlength="1200" placeholder="Size, style, rooms, farms... Say as much as you can."></textarea></div><div id="t1" hidden><label for="sch" style="margin-top:0">What is your schematic?</label><textarea id="sch" maxlength="1200" placeholder="Name, size, and a link if you have one. You can add the file to your ticket after."></textarea></div>
     <label for="style">Style</label><select id="style"><option>Builder's choice<option>Modern<option>Medieval<option>Underground vault<option>Beach house<option>Sky base<option>Ocean base</select><label for="dig">Do you need the spot dug out?</label><select id="dig"><option>No, it's already clear<option>Yes, dig it out for me</select><p class="small muted">Got pictures or a schematic file? You can add them to your ticket right after you make it.</p></div>
@@ -135,9 +140,9 @@ async function liveStock() {
 setInterval(liveStock, 15000); addEventListener("hashchange", () => setTimeout(liveStock)); document.addEventListener("visibilitychange", liveStock);
 
 /* ---------- shop ---------- */
-const shop = items => `<div class="tabs pick" role="group" aria-label="Show">${["Everything", "Spawners", "Gens", "In stock"].map((n, i) => `<button data-f="${i}" aria-pressed="${!i}">${n}</button>`).join("")}</div><div class="cols"><div class="grid">${order(items).map(([i, n]) => card(i, n, "button")).join("")}</div><div class="side"><div class="panel"><h2 id="pn"></h2>${nameField}<label for="qty">How many?</label><input type="number" id="qty" min="1" step="1" value="1"><div class="quick">${["1", "16", "64", "Max"].map(n => `<button class="btn sea" data-q="${n}">${n}</button>`).join("")}</div><div class="sum"><span id="ln"></span><span id="lp"></span></div><div class="sum"><span>You pay</span><span class="price" id="tot"></span></div><p class="err" id="err" role="alert"></p><button class="btn wide" id="go">Make my ticket</button><p class="small muted">Only pay in-game, when staff are there.</p></div></div></div>`;
-function wireShop(items) {
-  let cur = order(items)[0][1]; const q = $("#qty"); $("#ign").value = mem.get("ign", "");
+const shop = (items, k) => `<div class="tabs pick" role="group" aria-label="Show">${(k === "blocks" ? [[0, "Everything"], [3, "In stock"]] : [[0, "Everything"], [1, "Spawners"], [2, "Gens"], [3, "In stock"]]).map(([i, n]) => `<button data-f="${i}" aria-pressed="${!i}">${n}</button>`).join("")}</div><div class="cols"><div class="grid">${order(items).filter(([i]) => where(i) === k).map(([i, n]) => card(i, n, "button")).join("")}</div><div class="side"><div class="panel"><h2 id="pn"></h2>${nameField}<label for="qty">How many?</label><input type="number" id="qty" min="1" step="1" value="1"><div class="quick">${["1", "16", "64", "Max"].map(n => `<button class="btn sea" data-q="${n}">${n}</button>`).join("")}</div><div class="sum"><span id="ln"></span><span id="lp"></span></div><div class="sum"><span>You pay</span><span class="price" id="tot"></span></div><p class="err" id="err" role="alert"></p><button class="btn wide" id="go">Make my ticket</button><p class="small muted">Only pay in-game, when staff are there.</p></div></div></div>`;
+function wireShop(items, pre, k) {
+  const mine = order(items).filter(([i]) => where(i) === k); if (!mine.length) return; let cur = (mine.find(([, n]) => String(n) === pre) || mine[0])[1]; const q = $("#qty"); $("#ign").value = mem.get("ign", "");
   const up = () => { const i = items[cur], n = Math.max(0, Math.floor(+q.value || 0)); $("#pn").textContent = i.name; $("#ln").textContent = `${n.toLocaleString("en-US")} × ${i.name}`; $("#lp").textContent = money(i.price); $("#tot").textContent = money(i.price * n); $("#go").disabled = !i.stock; $("#go").textContent = i.stock ? goText() : "Sold out"; $$(".card").forEach(c => c.setAttribute("aria-pressed", +c.dataset.i === cur)); };
   $$(".card").forEach(c => c.onclick = () => { cur = +c.dataset.i; q.value = items[cur].min || 1; $("#err").textContent = ""; up(); fx(440, 560); if (innerWidth < 861) $(".side").scrollIntoView({ behavior: ART.still ? "auto" : "smooth" }); }); q.oninput = up;
   $$("[data-q]").forEach(b => b.onclick = () => { const i = items[cur]; q.value = b.dataset.q === "Max" ? (i.stock === true ? 64 : Math.max(1, i.stock || 1)) : b.dataset.q; up(); fx(500); });
@@ -161,8 +166,8 @@ function badge() {
   const a = $('#dock a[data-k="tickets"]'), n = inbox ? inbox.tickets.filter(t => fresh(t, inbox.me.staff)).length : 0; let b = $(".dot", a);
   if (!n) return b?.remove(); if (!b) { b = document.createElement("span"); b.className = "dot"; a.append(b); } b.textContent = n; b.setAttribute("aria-label", n + " need a look");
 }
-const TABS = [["spawners", "Spawners"], ["gens", "Generators"], ["bases", "Bases"], ["other", "Crystals and prizes"], ["closed", "Closed"]]; let tkTab = "";
-const kindOf = t => { if (!t.open) return "closed"; if (t.title === "Base order") return "bases"; const i = Object.fromEntries(t.fields).Item || ""; return /spawner$/i.test(i) ? "spawners" : /gen(erator)?$/i.test(i) ? "gens" : "other"; };
+const TABS = [["spawners", "Spawners"], ["gens", "Generators"], ["blocks", "Blocks"], ["bases", "Bases"], ["other", "Crystals and prizes"], ["closed", "Closed"]]; let tkTab = "";
+const kindOf = t => { if (!t.open) return "closed"; if (t.title === "Base order") return "bases"; const i = Object.fromEntries(t.fields).Item || ""; if (S.items.some(x => x.shop === "blocks" && i.endsWith(" x " + x.name))) return "blocks"; return /spawner$/i.test(i) ? "spawners" : /gen(erator)?$/i.test(i) ? "gens" : "other"; };
 async function loadInbox() { const was = inbox; inbox = await api("/tickets"); badge(); if (was && inbox.tickets.some(t => fresh(t, inbox.me.staff) && !(was.tickets.find(o => o.id === t.id)?.updated >= t.updated))) { fx(660, 880); toast(inbox.me.staff ? "New message in a ticket" : "Staff answered your ticket"); } return inbox; }
 setInterval(() => { if (BOT && !document.hidden && mem.get("login", "") && !location.hash.startsWith("#/tickets")) loadInbox().catch(() => {}); }, 30000);
 
@@ -241,7 +246,7 @@ function tickets(arg) {
 
 /* ---------- wheel ---------- */
 function wheel() {
-  let names = mem.get("names", []), a = 0, busy = false; const c = $("#wh"), g = c.getContext("2d"), col = ART.july ? ["#f0505e", "#1c3f94", "#f5f7ff", "#122a6b", "#8fb4ff"] : ["#ff7a59", "#1d5368", "#ffd45e", "#12384a", "#2aa7b8"];
+  let names = mem.get("names", []), a = 0, busy = false; const c = $("#wh"), g = c.getContext("2d"), col = ART.july ? ["#e5343f", "#2347a6", "#f8f6ff", "#16205e", "#ffc83d"] : ["#e5343f", "#2347a6", "#ffc83d", "#16205e", "#35b6d6"];
   const draw = () => {
     const n = names.length || 10, s = Math.PI * 2 / n; g.clearRect(0, 0, 1000, 1000); g.save(); g.translate(500, 500); g.fillStyle = "#06121c"; g.beginPath(); g.arc(0, 0, 496, 0, 7); g.fill(); g.rotate(a);
     for (let i = 0; i < n; i++) { const k = (i === n - 1 && i % 5 === 0 && n > 1) ? 2 : i % 5; g.fillStyle = col[k]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 462, -Math.PI / 2 + i * s, -Math.PI / 2 + (i + 1) * s); g.fill(); g.strokeStyle = "#06121c"; g.lineWidth = 5; g.stroke(); if (names.length) { g.save(); g.rotate(-Math.PI / 2 + (i + .5) * s); g.fillStyle = k % 2 && k !== 4 && k ? "#eefaf7" : "#06121c"; g.font = `600 ${Math.min(38, 1500 / n + 8)}px Lex`; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(names[i], 440, 0, 330); g.restore(); } }
@@ -261,10 +266,10 @@ function wheel() {
 function route() {
   const [k, arg] = location.hash.replace(/^#\/?/, "").split("/"), p = Object.hasOwn(pages, k) ? pages[k] : pages[""], cur = Object.hasOwn(pages, k) ? k : ""; const home = document.body.classList.contains("home");
   document.body.classList.toggle("home", !cur); document.title = (cur ? p[0] + " | " : "") + S.name; if ($("#dlg").open) $("#dlg").close();
-  $("#main").innerHTML = p[2](); drawAll($("#main")); p[3]?.(arg); $$("#dock a").forEach(a => a.dataset.k === cur ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); scrollTo(0, 0); if (home !== !cur) ART.size();
+  $("#main").innerHTML = p[2](); document.body.className = document.body.className.replace(/ ?p-\w+/g, "") + " p-" + (cur || "home"); p[3]?.(arg); $$("#dock a").forEach(a => a.dataset.k === cur ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); scrollTo(0, 0); if (home !== !cur) ART.size();
 }
-$("#brandName").textContent = S.name; $("#foot").textContent = S.name; $("#ip").textContent = S.ip; $("#ip").onclick = async () => toast(await copy(S.ip) ? "Server IP copied" : "Couldn't copy it."); $("#music").append(ART.icon("note"));
-Object.entries(pages).forEach(([k, p]) => { const a = document.createElement("a"); a.href = "#/" + k; a.dataset.k = k; a.append(ART.icon(p[1]), p[0]); $("#dock").append(a); });
+$("#brandName").textContent = S.name; $("#foot").textContent = S.name; $("#ip").textContent = S.ip; $("#ip").onclick = async () => toast(await copy(S.ip) ? "Server IP copied" : "Couldn't copy it.");
+Object.entries(pages).forEach(([k, p]) => { const a = document.createElement("a"); a.href = "#/" + k; a.dataset.k = k; const im = new Image(38, 38); im.alt = ""; im.src = `img/${{ spawners: "skeleton", blocks: "gilded" }[p[1]] || "icon_" + p[1]}.webp`; a.append(im, p[0]); $("#dock").append(a); });
 $("#music").setAttribute("title", "Music"); $("#music").onclick = () => { set.on = !set.on; saveS(); play(); const m = $("#mon"); if (m) m.checked = set.on; };
 if (S.discord) $("#join").href = S.discord; else $("#join").hidden = true;
 if (set.on) addEventListener("pointerdown", () => { if (!ac) play(); }, { once: true });
