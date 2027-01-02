@@ -120,7 +120,7 @@ const spotPath = v => { const m = String(v).trim().match(/^(?:https?:\/\/)?open\
 function spotify(open = mem.get("spotopen", innerWidth > 700)) {
   const p = spotPath("https://open.spotify.com/" + mem.get("spotify", "")), b = $("#spot"); b.hidden = !p; document.body.classList.toggle("spotting", !!p); if (!p) { b.innerHTML = ""; return; }
   if (set.on) { set.on = false; saveS(); play(); const m = $("#mon"); if (m) m.checked = false; }
-  b.innerHTML = `<button class="btn sea" id="spt"></button><iframe title="Spotify player" src="https://open.spotify.com/embed/${p}?theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe>`;
+  b.innerHTML = `<button class="btn sea" id="spt"></button><iframe title="Spotify player" src="https://open.spotify.com/embed/${p}?theme=0" height="86" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe>`;
   const show = o => { b.classList.toggle("shut", !o); $("#spt").textContent = o ? "Hide Spotify" : "Show Spotify"; $("#spt").setAttribute("aria-expanded", o); mem.set("spotopen", o); }; $("#spt").onclick = () => show(b.classList.contains("shut")); show(open);
 }
 
@@ -161,6 +161,8 @@ function badge() {
   const a = $('#dock a[data-k="tickets"]'), n = inbox ? inbox.tickets.filter(t => fresh(t, inbox.me.staff)).length : 0; let b = $(".dot", a);
   if (!n) return b?.remove(); if (!b) { b = document.createElement("span"); b.className = "dot"; a.append(b); } b.textContent = n; b.setAttribute("aria-label", n + " need a look");
 }
+const TABS = [["spawners", "Spawners"], ["gens", "Generators"], ["bases", "Bases"], ["other", "Crystals and prizes"], ["closed", "Closed"]]; let tkTab = "";
+const kindOf = t => { if (!t.open) return "closed"; if (t.title === "Base order") return "bases"; const i = Object.fromEntries(t.fields).Item || ""; return /spawner$/i.test(i) ? "spawners" : /gen(erator)?$/i.test(i) ? "gens" : "other"; };
 async function loadInbox() { const was = inbox; inbox = await api("/tickets"); badge(); if (was && inbox.tickets.some(t => fresh(t, inbox.me.staff) && !(was.tickets.find(o => o.id === t.id)?.updated >= t.updated))) { fx(660, 880); toast(inbox.me.staff ? "New message in a ticket" : "Staff answered your ticket"); } return inbox; }
 setInterval(() => { if (BOT && !document.hidden && mem.get("login", "") && !location.hash.startsWith("#/tickets")) loadInbox().catch(() => {}); }, 30000);
 
@@ -192,13 +194,15 @@ function tickets(arg) {
   id ? one() : all();
 
   async function all() {
-    let d, closed = false; try { d = await loadInbox(); } catch (e) { return fail(e); } if (!here()) return; const st = d.me.staff;
-    box.innerHTML = top_(st ? "All tickets" : "My tickets", st ? "You're staff, so you can see and answer everyone's tickets." : "Only you and our staff can see these.") + `<div class="tabs"><button data-c="0" aria-pressed="true"></button><button data-c="1" aria-pressed="false"></button></div><div class="cols" style="margin-top:0"><div class="panel" id="tl"></div><div class="side"><div class="panel"><h2>Your account</h2><p>Logged in as <b>${esc(d.me.name)}</b>${st ? ` <span class="tag ok">Staff</span>` : ""}</p><p class="small muted">Discord ID: ${esc(d.me.id)}</p><div class="row"><button class="btn sea" id="ci">Copy my ID</button><button class="btn sea" id="lo">Log out</button></div></div></div></div>`;
+    let d; try { d = await loadInbox(); } catch (e) { return fail(e); } if (!here()) return; const st = d.me.staff;
+    box.innerHTML = top_(st ? "All tickets" : "My tickets", st ? "You're staff, so you can see and answer everyone's tickets." : "Only you and our staff can see these.") + `<div class="tabs pick tkt" role="group" aria-label="Show">${TABS.map(([k]) => `<button data-c="${k}"></button>`).join("")}</div><div class="cols"><div class="panel" id="tl"></div><div class="side"><div class="panel"><h2>Your account</h2><p>Logged in as <b>${esc(d.me.name)}</b>${st ? ` <span class="tag ok">Staff</span>` : ""}</p><p class="small muted">Discord ID: ${esc(d.me.id)}</p><div class="row"><button class="btn sea" id="ci">Copy my ID</button><button class="btn sea" id="lo">Log out</button></div></div></div></div>`;
     const draw = () => {
-      const rows = d.tickets.filter(t => t.open !== closed); $$(".tabs button").forEach(b => { const c = b.dataset.c === "1"; b.setAttribute("aria-pressed", c === closed); b.textContent = `${c ? "Closed" : "Open"} (${d.tickets.filter(t => t.open !== c).length})`; });
-      $("#tl").innerHTML = rows.length ? `<ul class="tlist">${rows.map(t => `<li><a href="#/tickets/${t.id}"${fresh(t, st) ? ' class="new"' : ""}><span><b>#${t.id} ${esc(t.title)}</b><span class="small">${esc(gist(t))}</span><span class="small muted">${esc(t.ign)}${st ? ` (Discord: ${esc(t.name)})` : ""}, ${ago(t.updated)}</span></span>${tag(t, st)}</a></li>`).join("")}</ul>` : closed ? `<p class="muted">No closed tickets.</p>` : `<h2>No open tickets</h2><p class="muted">${st ? "New orders show up here by themselves." : "Order something and your ticket shows up here."}</p>${st ? "" : `<div class="row" style="margin-top:16px"><a class="btn" href="#/spawners">Buy spawners</a><a class="btn sea" href="#/bases">Order a base</a></div>`}`;
+      const of = k => d.tickets.filter(t => kindOf(t) === k), closed = tkTab === "closed", rows = of(tkTab), word = TABS.find(x => x[0] === tkTab)[1].toLowerCase();
+      TABS.forEach(([k, n]) => { const b = $(`[data-c="${k}"]`), l = of(k), w = l.filter(t => fresh(t, st)).length; b.hidden = k === "other" && !l.length && tkTab !== k; b.setAttribute("aria-pressed", k === tkTab); b.innerHTML = `${n} (${l.length})${w ? `<span class="dot" aria-label="${w} need a look">${w}</span>` : ""}`; });
+      $("#tl").innerHTML = rows.length ? `<ul class="tlist">${rows.map(t => `<li><a href="#/tickets/${t.id}"${fresh(t, st) ? ' class="new"' : ""}><span><b>#${t.id} ${esc(t.title)}</b><span class="small">${esc(gist(t))}</span><span class="small muted">${esc(t.ign)}${st ? ` (Discord: ${esc(t.name)})` : ""}, ${ago(t.updated)}</span></span>${tag(t, st)}</a></li>`).join("")}</ul>` : closed ? `<p class="muted">No closed tickets.</p>` : `<h2>No open tickets for ${word}</h2><p class="muted">${st ? "New orders show up here by themselves." : "Order something and your ticket shows up here."}</p>${st ? "" : `<div class="row" style="margin-top:16px"><a class="btn" href="#/spawners">Buy spawners</a><a class="btn sea" href="#/bases">Order a base</a></div>`}`;
     };
-    $$(".tabs button").forEach(b => b.onclick = () => { closed = b.dataset.c === "1"; draw(); fx(400); }); $("#ci").onclick = async () => toast(await copy(d.me.id) ? "ID copied" : "Couldn't copy it."); $("#lo").onclick = () => { mem.set("login", ""); gate(); toast("Logged out."); };
+    const some = TABS.map(x => x[0]).filter(k => k !== "closed" && d.tickets.some(t => kindOf(t) === k)); if (!tkTab || (tkTab !== "closed" && !some.includes(tkTab))) tkTab = some.find(k => d.tickets.some(t => kindOf(t) === k && fresh(t, st))) || some[0] || "spawners";
+    $$(".tkt button").forEach(b => b.onclick = () => { tkTab = b.dataset.c; draw(); fx(400); }); $("#ci").onclick = async () => toast(await copy(d.me.id) ? "ID copied" : "Couldn't copy it."); $("#lo").onclick = () => { mem.set("login", ""); gate(); toast("Logged out."); };
     draw(); every(15000, async () => { try { const n = await loadInbox(); if (here()) { d = n; draw(); } } catch (e) { if (e.login) fail(e); } });
   }
 

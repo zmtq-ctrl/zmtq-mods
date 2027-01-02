@@ -94,3 +94,4 @@ footer{max-width:none;margin:110px 0 0;padding:0;background:linear-gradient(tran
 @media(max-width:560px){.tlist a{flex-direction:column;align-items:flex-start;gap:8px}#dock a{font-size:.55rem;padding-inline:0}.top h1{overflow-wrap:anywhere}}
 @media(max-width:860px){.trail{grid-template-columns:1fr}.trail li+li{border-left:0;border-top:3px dashed var(--line)}.trail li{padding:22px;display:grid;grid-template-columns:60px 1fr;column-gap:18px}.trail p{grid-column:2}.ic{grid-row:span 2}.ic canvas{width:52px;height:52px}}@media(max-width:560px){.foot{padding:0 14px}#reef{height:220px;object-fit:cover}.show .card:first-child canvas{aspect-ratio:16/9}}
 @media(max-width:860px){.show{grid-template-columns:repeat(2,minmax(0,1fr))}footer{padding-inline:0}}
+.tkt button{position:relative}.tkt .dot{top:-9px;right:-7px}.tkt{row-gap:12px}
